@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { listClients } from '@/lib/clients/queries'
 import { listServices } from '@/lib/services/queries'
 import { workspaceDate } from '@/lib/workspace/date'
-import { VisitForm } from './visit-form'
+import { VisitForm } from '../visit-form'
 
 export default async function NewVisitPage() {
   const [clients, catalog] = await Promise.all([listClients(), listServices()])

@@ -24,6 +24,15 @@ export function parseServicePrice(input: string): number | null {
 
 const plnFormat = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' })
 
-export function formatServicePrice(priceInGrosze: number) {
-  return plnFormat.format(priceInGrosze / 100)
+export function formatServicePrice(priceInGrosze: number | bigint) {
+  if (typeof priceInGrosze === 'number') return plnFormat.format(priceInGrosze / 100)
+
+  const whole = priceInGrosze / BigInt(100)
+  const remainder = priceInGrosze % BigInt(100)
+  const fraction = String(remainder < BigInt(0) ? -remainder : remainder).padStart(2, '0')
+  const signedWhole = whole === BigInt(0) && priceInGrosze < BigInt(0) ? -0 : whole
+  return plnFormat
+    .formatToParts(signedWhole)
+    .map((part) => (part.type === 'fraction' ? fraction : part.value))
+    .join('')
 }

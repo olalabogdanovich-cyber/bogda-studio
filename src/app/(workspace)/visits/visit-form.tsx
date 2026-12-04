@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { ActivityForm } from '@/components/activity'
@@ -12,7 +13,7 @@ import {
   serviceCategories,
   type ServiceCategory,
 } from '@/lib/services/catalog'
-import { createVisit, type VisitErrors } from '@/lib/visits/actions'
+import { createVisit, updateVisit, type VisitErrors } from '@/lib/visits/actions'
 
 type CatalogService = {
   id: string
@@ -20,7 +21,21 @@ type CatalogService = {
   category: ServiceCategory
   priceInGrosze: number
 }
-type VisitItem = { key: number; serviceId: string; quantity: string }
+type SavedItem = {
+  position: number
+  serviceId: string
+  name: string
+  unitPriceInGrosze: number
+  quantity: number
+}
+type VisitItem = { key: number; serviceId: string; quantity: string; original?: SavedItem }
+type EditValues = {
+  revision: number
+  client: ClientOption | null
+  items: SavedItem[]
+  totalInGrosze: number
+  tipsInGrosze: number
+}
 type ClientMode = 'existing' | 'new' | 'one-off'
 
 const decimalFormat = new Intl.NumberFormat('ru-RU', {
@@ -34,28 +49,54 @@ export function VisitForm({
   initialDate,
   clients,
   catalog,
+  edit,
 }: {
   id: string
   initialDate: string
   clients: ClientOption[]
   catalog: CatalogService[]
+  edit?: EditValues
 }) {
   const router = useRouter()
-  const [clientMode, setClientMode] = useState<ClientMode>('existing')
-  const [client, setClient] = useState<ClientOption | null>(null)
+  const [clientMode, setClientMode] = useState<ClientMode>(
+    edit && !edit.client ? 'one-off' : 'existing',
+  )
+  const [client, setClient] = useState<ClientOption | null>(edit?.client ?? null)
   const [clientName, setClientName] = useState('')
-  const [items, setItems] = useState<VisitItem[]>([{ key: 0, serviceId: '', quantity: '1' }])
-  const nextRow = useRef(1)
-  const [override, setOverride] = useState<string>()
-  const [tips, setTips] = useState('')
+  const [items, setItems] = useState<VisitItem[]>(() =>
+    edit
+      ? edit.items.map((row, key) => ({
+          key,
+          serviceId: row.serviceId,
+          quantity: String(row.quantity),
+          original: row,
+        }))
+      : [{ key: 0, serviceId: '', quantity: '1' }],
+  )
+  const nextRow = useRef(items.length)
+  const [override, setOverride] = useState<string | undefined>(() => {
+    const savedSubtotal = edit?.items.reduce(
+      (sum, row) => sum + row.unitPriceInGrosze * row.quantity,
+      0,
+    )
+    return edit && edit.totalInGrosze !== savedSubtotal
+      ? decimalFormat.format(edit.totalInGrosze / 100)
+      : undefined
+  })
+  const [tips, setTips] = useState(edit ? decimalFormat.format(edit.tipsInGrosze / 100) : '')
   const [errors, setErrors] = useState<VisitErrors>({})
   const [saved, setSaved] = useState(false)
   const byId = new Map(catalog.map((service) => [service.id, service]))
   const subtotal = items.reduce(
-    (total, { serviceId, quantity }) =>
-      total + (byId.get(serviceId)?.priceInGrosze ?? 0) * Math.max(1, Number(quantity)),
+    (total, item) => total + (priceOf(item) ?? 0) * Math.max(1, Number(item.quantity)),
     0,
   )
+
+  function priceOf({ original, serviceId }: VisitItem) {
+    return original?.serviceId === serviceId
+      ? original.unitPriceInGrosze
+      : byId.get(serviceId)?.priceInGrosze
+  }
 
   function updateItem(key: number, patch: Partial<Pick<VisitItem, 'serviceId' | 'quantity'>>) {
     setItems((current) =>
@@ -70,7 +111,9 @@ export function VisitForm({
       action={async (data) => {
         if (saved) return false
         try {
-          const result = await createVisit(data)
+          const result = edit
+            ? await updateVisit(id, edit.revision, data)
+            : await createVisit(data)
           if (result.errors) {
             setErrors(result.errors)
             return false
@@ -152,8 +195,9 @@ export function VisitForm({
 
       <fieldset className="min-w-0">
         <legend className="text-lg font-semibold">Услуги</legend>
-        {items.map(({ key, serviceId, quantity }, index) => {
-          const service = byId.get(serviceId)
+        {items.map((item, index) => {
+          const { key, serviceId, quantity, original } = item
+          const price = priceOf(item)
           return (
             <div
               className="work-row grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"
@@ -161,6 +205,13 @@ export function VisitForm({
             >
               <div className="grid min-w-0 gap-1.5 text-sm">
                 <label htmlFor={`visit-service-${key}`}>Услуга {index + 1}</label>
+                {edit && (
+                  <input
+                    type="hidden"
+                    name="originalPosition"
+                    value={original?.position ?? ''}
+                  />
+                )}
                 <select
                   className="work-input"
                   id={`visit-service-${key}`}
@@ -169,6 +220,9 @@ export function VisitForm({
                   value={serviceId}
                 >
                   <option value="">Выбери услугу</option>
+                  {original && !byId.has(original.serviceId) && (
+                    <option value={original.serviceId}>{original.name}</option>
+                  )}
                   {Object.entries(serviceCategories).map(([category, label]) => {
                     const options = catalog.filter((entry) => entry.category === category)
                     return (
@@ -176,7 +230,7 @@ export function VisitForm({
                         <optgroup key={category} label={label}>
                           {options.map((entry) => (
                             <option key={entry.id} value={entry.id}>
-                              {entry.name}
+                              {original?.serviceId === entry.id ? original.name : entry.name}
                             </option>
                           ))}
                         </optgroup>
@@ -184,10 +238,8 @@ export function VisitForm({
                     )
                   })}
                 </select>
-                {service && (
-                  <span className="text-xs text-muted">
-                    {formatServicePrice(service.priceInGrosze)} за ед.
-                  </span>
+                {price !== undefined && (
+                  <span className="text-xs text-muted">{formatServicePrice(price)} за ед.</span>
                 )}
               </div>
 
@@ -284,9 +336,18 @@ export function VisitForm({
             value={override ?? decimalFormat.format(subtotal / 100)}
           />
           {override !== undefined && (
-            <p className="text-xs text-muted" id="visit-calculated-total">
-              По каталогу {formatServicePrice(subtotal)}
-            </p>
+            <div className="grid gap-1">
+              <p className="text-xs text-muted" id="visit-calculated-total">
+                По услугам {formatServicePrice(subtotal)}
+              </p>
+              <button
+                className="min-h-8 justify-self-start text-xs text-accent underline underline-offset-2"
+                onClick={() => setOverride(undefined)}
+                type="button"
+              >
+                Рассчитать по услугам
+              </button>
+            </div>
           )}
           {errors.total && (
             <p role="alert" id="visit-total-error">
@@ -319,8 +380,25 @@ export function VisitForm({
           {errors.form}
         </p>
       )}
-      <SubmitButton className="work-button work-button-primary w-full" disabled={saved}>
-        Сохранить посещение
+      {errors.conflict && (
+        <div className="grid justify-items-start gap-2">
+          <p role="alert" className="text-sm">
+            {errors.conflict}
+          </p>
+          <Link
+            className="work-button"
+            href={`/visits/${id}/edit`}
+            onClick={() => router.refresh()}
+          >
+            Открыть актуальную версию
+          </Link>
+        </div>
+      )}
+      <SubmitButton
+        className="work-button work-button-primary w-full"
+        disabled={saved || Boolean(errors.conflict)}
+      >
+        {edit ? 'Сохранить изменения' : 'Сохранить посещение'}
       </SubmitButton>
     </ActivityForm>
   )

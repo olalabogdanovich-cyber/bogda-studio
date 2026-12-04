@@ -35,19 +35,17 @@ export async function getVisit(id: string) {
   await requireSession()
   if (!isRecordId(id)) return undefined
 
-  const [record] = await db
-    .select({ visit: visits, clientName: clients.name })
+  const rows = await db
+    .select({ visit: visits, clientName: clients.name, item: visitServices })
     .from(visits)
     .leftJoin(clients, eq(visits.clientId, clients.id))
+    .leftJoin(visitServices, eq(visits.id, visitServices.visitId))
     .where(eq(visits.id, id))
-    .limit(1)
-  if (!record) return undefined
-
-  const items = await db
-    .select()
-    .from(visitServices)
-    .where(eq(visitServices.visitId, id))
     .orderBy(asc(visitServices.position))
 
+  const [record] = rows
+  if (!record) return undefined
+
+  const items = rows.flatMap(({ item }) => (item ? [item] : []))
   return { ...record.visit, clientName: record.clientName, items }
 }

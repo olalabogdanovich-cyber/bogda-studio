@@ -100,6 +100,7 @@ export const visits = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     totalInGrosze: integer('total_in_grosze').notNull(),
     tipsInGrosze: integer('tips_in_grosze').notNull().default(0),
+    revision: integer('revision').notNull().default(0),
   },
   (table) => [
     index('visits_recent_idx').on(table.date, table.createdAt, table.id),
@@ -127,5 +128,25 @@ export const visitServices = pgTable(
     primaryKey({ columns: [table.visitId, table.position] }),
     check('visit_services_price_nonnegative', sql`${table.unitPriceInGrosze} >= 0`),
     check('visit_services_quantity_valid', sql`${table.quantity} between 1 and 999`),
+  ],
+)
+
+export const employerPayouts = pgTable(
+  'employer_payouts',
+  {
+    id: uuid('id').primaryKey(),
+    amountInGrosze: integer('amount_in_grosze').notNull(),
+    receivedDate: date('received_date', { mode: 'string' }).notNull(),
+    periodStart: date('period_start', { mode: 'string' }).notNull(),
+    note: varchar('note', { length: 2000 }),
+  },
+  (table) => [
+    index('employer_payouts_period_received_idx').on(
+      table.periodStart,
+      table.receivedDate,
+      table.id,
+    ),
+    check('employer_payouts_amount_positive', sql`${table.amountInGrosze} > 0`),
+    check('employer_payouts_period_first_day', sql`extract(day from ${table.periodStart}) = 1`),
   ],
 )

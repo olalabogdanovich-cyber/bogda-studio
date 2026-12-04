@@ -11,7 +11,15 @@ const monthFormat = new Intl.DateTimeFormat('ru', {
 })
 const dayFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'long', timeZone: 'UTC' })
 
-export function VisitDate({ initialDate, error }: { initialDate: string; error?: string }) {
+export function VisitDate({
+  initialDate,
+  error,
+  label = 'Дата',
+}: {
+  initialDate: string
+  error?: string
+  label?: string
+}) {
   const [value, setValue] = useState(initialDate)
   const [month, setMonth] = useState<Date | null>(null)
   const [touched, setTouched] = useState(false)
@@ -45,7 +53,7 @@ export function VisitDate({ initialDate, error }: { initialDate: string; error?:
         }
       }}
     >
-      <label htmlFor="visit-date">Дата</label>
+      <label htmlFor="visit-date">{label}</label>
       <div className="relative">
         <input
           aria-controls={month ? 'visit-calendar' : undefined}

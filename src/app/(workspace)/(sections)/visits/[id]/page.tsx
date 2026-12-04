@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { formatServicePrice } from '@/lib/services/catalog'
 import { getVisit } from '@/lib/visits/queries'
 import { displayVisitDate } from '@/lib/workspace/date'
+import { DeleteVisitForm } from './delete-visit-form'
 
 export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
   const { id } = await params
@@ -31,6 +32,9 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
             <p>Разовый визит</p>
           )}
         </div>
+        <Link className="work-button" href={`/visits/${visit.id}/edit`}>
+          Редактировать
+        </Link>
       </header>
 
       <section>
@@ -57,6 +61,14 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
           <dd className="tabular-nums">{formatServicePrice(visit.tipsInGrosze)}</dd>
         </div>
       </dl>
+
+      <DeleteVisitForm
+        key={`${visit.id}-${visit.revision}`}
+        id={visit.id}
+        revision={visit.revision}
+        date={displayVisitDate(visit.date)}
+        clientName={visit.clientName}
+      />
     </main>
   )
 }
