@@ -1,0 +1,97 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+  --background: #fcf8f6;
+  --foreground: #2e2024;
+  --muted: #6d555d;
+  --surface: #f5e9e9;
+  --line: #e4d1d5;
+  --accent: #773c53;
+  --on-accent: #fff8f8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #201719;
+    --foreground: #f8eaed;
+    --muted: #d3b6bf;
+    --surface: #302125;
+    --line: #563d47;
+    --accent: #f2b5cb;
+    --on-accent: #3c1a28;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.app-shell {
+  min-height: 100dvh;
+  max-width: 28rem;
+  margin-inline: auto;
+  padding-top: max(1.5rem, env(safe-area-inset-top));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+}
+
+button,
+select,
+a[href] {
+  touch-action: manipulation;
+}
+
+@keyframes bogda-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.bogda-running {
+  width: 35%;
+  animation: bogda-run 1.1s ease-in-out infinite;
+}
+
+@keyframes bogda-done {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.bogda-done {
+  animation: bogda-done 0.9s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bogda-running {
+    width: 100%;
+    animation: none;
+    opacity: 0.65;
+  }
+
+  .bogda-done {
+    animation: none;
+  }
+}

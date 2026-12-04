@@ -1,0 +1,21 @@
+schema: spec-driven
+
+context: |
+  Приложение BOGDA — приватная CRM для nail-студии и мастера маникюра.
+  Интерфейс и документация продукта ведутся на русском языке.
+  Клиентская часть: Next.js 16 App Router, React 19, TypeScript strict.
+  Стили: Tailwind CSS 4 через @tailwindcss/postcss; подход mobile-first.
+  Серверные маршруты находятся в src/app; интерфейсные компоненты — в src/components.
+  Доменный код размещается в src/lib/<домен>/; запросы и действия разделяются.
+  База данных: Neon Postgres, @neondatabase/serverless и Drizzle ORM.
+  Миграции Drizzle хранятся в drizzle/ и запускаются локально.
+  Аутентификация: Auth.js v5, Google OAuth и allowlist email-адресов.
+  PWA должна поддерживать установку на iOS и безопасные области экрана.
+  Подробное устройство приложения будет описано в README.md и docs/DESIGN.md.
+  Секреты хранятся только в локальных env-файлах и не попадают в Git.
+
+rules:
+  proposal:
+    - Пояснительный текст пиши по-русски; форматные маркеры OpenSpec оставляй на английском.
+  tasks:
+    - Последняя задача любого изменения — выполнить npm run typecheck, npm run lint, npm run test и npm run build.
