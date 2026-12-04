@@ -1,11 +1,13 @@
 import { notFound } from 'next/navigation'
+import { Fragment } from 'react'
 import { Button } from '@/components/ui/button'
-import { LargeTitle, NavBar, Screen, Section } from '@/components/ui/layout'
+import { CardText, LargeTitle, NavBar, Screen, Section } from '@/components/ui/layout'
 import { Avatar, Row } from '@/components/ui/row'
 import { Stat } from '@/components/ui/stat'
 import { visitAccrual } from '@/lib/payouts/percent'
 import { formatServicePrice } from '@/lib/services/catalog'
 import { getVisit } from '@/lib/visits/queries'
+import { techniqueCategoryLabel } from '@/lib/visits/technique'
 import { dayMonthLabel, weekdayLabel, workspaceDate } from '@/lib/workspace/date'
 import { DeleteVisitForm } from './delete-visit-form'
 
@@ -65,6 +67,19 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
             subtitle={`${formatServicePrice(unitPriceInGrosze)} × ${quantity}`}
             value={formatServicePrice(unitPriceInGrosze * quantity)}
           />
+        ))}
+        {visit.techniques.map(({ category, name, note }) => (
+          <Fragment key={category}>
+            <Row
+              title={`${techniqueCategoryLabel(category)} · ${name ?? 'не указано'}`}
+              subtitle="Как делали"
+            />
+            {note && (
+              <div className="ds-divider">
+                <CardText>{note}</CardText>
+              </div>
+            )}
+          </Fragment>
         ))}
       </Section>
 

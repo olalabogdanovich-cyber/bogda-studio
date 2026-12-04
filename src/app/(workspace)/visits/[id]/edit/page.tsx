@@ -4,6 +4,7 @@ import { EmptyState, LargeTitle, NavBar, Screen } from '@/components/ui/layout'
 import { listClients } from '@/lib/clients/queries'
 import { listServices } from '@/lib/services/queries'
 import { getPayoutPercent } from '@/lib/settings/queries'
+import { listTechniques } from '@/lib/techniques/queries'
 import { getVisit } from '@/lib/visits/queries'
 import { displayVisitDate } from '@/lib/workspace/date'
 import { VisitForm } from '../../visit-form'
@@ -12,10 +13,11 @@ export default async function EditVisitPage({ params }: PageProps<'/visits/[id]/
   const { id } = await params
   const visit = await getVisit(id)
   if (!visit) notFound()
-  const [clients, catalog, defaultPercent] = await Promise.all([
+  const [clients, catalog, defaultPercent, techniqueOptions] = await Promise.all([
     listClients(),
     listServices(),
     getPayoutPercent(),
+    listTechniques(),
   ])
 
   return (
@@ -36,6 +38,7 @@ export default async function EditVisitPage({ params }: PageProps<'/visits/[id]/
           clients={clients}
           catalog={catalog}
           defaultPercent={defaultPercent}
+          techniqueOptions={techniqueOptions}
           edit={{
             revision: visit.revision,
             client:
@@ -46,6 +49,7 @@ export default async function EditVisitPage({ params }: PageProps<'/visits/[id]/
             totalInGrosze: visit.totalInGrosze,
             tipsInGrosze: visit.tipsInGrosze,
             payoutPercent: visit.payoutPercent,
+            techniques: visit.techniques,
           }}
         />
       )}

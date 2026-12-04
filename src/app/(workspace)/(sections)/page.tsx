@@ -4,18 +4,17 @@ import { BottomAction, EmptyState, LargeTitle, Screen, Section } from '@/compone
 import { Row, RowIcon } from '@/components/ui/row'
 import { SectionLink, Stat } from '@/components/ui/stat'
 import { VisitRow } from '@/components/visit-row'
-import { monthlyPayouts } from '@/lib/payouts/queries'
+import { employerDebt } from '@/lib/payouts/queries'
 import { formatServicePrice } from '@/lib/services/catalog'
 import { listVisits } from '@/lib/visits/queries'
-import { monthTitle, weekdayLabel, workspaceDate, dayMonthLabel } from '@/lib/workspace/date'
+import { weekdayLabel, workspaceDate, dayMonthLabel } from '@/lib/workspace/date'
 
 export default async function Home() {
   const today = workspaceDate().iso
-  const month = today.slice(0, 7)
-  const [todays, latest, { summary }] = await Promise.all([
+  const [todays, latest, debt] = await Promise.all([
     listVisits({ date: today }),
     listVisits({ limit: 3 }),
-    monthlyPayouts(month),
+    employerDebt(),
   ])
   const servicesTotal = todays.reduce((sum, visit) => sum + visit.totalInGrosze, 0)
   const tipsTotal = todays.reduce((sum, visit) => sum + visit.tipsInGrosze, 0)
@@ -52,16 +51,20 @@ export default async function Home() {
 
       <Section title="Выплаты">
         <Row
-          href={`/payouts?month=${month}`}
+          href="/payouts"
           leading={
             <RowIcon>
               <WalletIcon />
             </RowIcon>
           }
-          title={monthTitle(month)}
-          subtitle={summary.overpaid > BigInt(0) ? 'Переплата' : 'Осталось получить'}
+          title={debt.overpaid > BigInt(0) ? 'Переплата' : 'Долг работодателя'}
+          subtitle={
+            debt.unpaidSince
+              ? `Не оплачено с ${dayMonthLabel(debt.unpaidSince, today)}`
+              : 'Долг закрыт'
+          }
           value={formatServicePrice(
-            summary.overpaid > BigInt(0) ? summary.overpaid : summary.outstanding,
+            debt.overpaid > BigInt(0) ? debt.overpaid : debt.outstanding,
           )}
         />
       </Section>

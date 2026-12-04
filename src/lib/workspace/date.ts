@@ -105,6 +105,11 @@ export function shortDayLabel(iso: string, todayIso = workspaceDate().iso) {
 
 const monthNameFormat = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC', month: 'long' })
 
+/** Строка месяца ГГГГ-ММ, например из адреса «/visits?month=2026-12». */
+export function isMonthKey(value: unknown): value is string {
+  return typeof value === 'string' && /^[1-9]\d{3}-(?:0[1-9]|1[0-2])$/.test(value)
+}
+
 /** «Декабрь 2026» из «2026-12». */
 export function monthTitle(month: string) {
   return `${capitalize(monthNameFormat.format(isoDate(`${month}-01`)))} ${month.slice(0, 4)}`

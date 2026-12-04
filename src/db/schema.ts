@@ -17,6 +17,11 @@ import type { AdapterAccountType } from 'next-auth/adapters'
 import { maxClientNameLength, maxClientNoteLength } from '../lib/clients/fields'
 import { defaultPayoutPercent } from '../lib/payouts/percent'
 import { maxServiceNameLength, type ServiceCategory } from '../lib/services/catalog'
+import {
+  maxTechniqueNameLength,
+  maxWorkNoteLength,
+  type TechniqueCategory,
+} from '../lib/visits/technique'
 
 export const authUsers = pgTable('auth_user', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -140,23 +145,53 @@ export const visitServices = pgTable(
   ],
 )
 
+/** Список технологий мастера по типу услуги. Название — просто текст. */
+export const techniques = pgTable(
+  'techniques',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    category: text('category').$type<TechniqueCategory>().notNull(),
+    name: varchar('name', { length: maxTechniqueNameLength }).notNull(),
+    // Технология, убранная из списка. Посещения хранят снимок названия.
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
+  },
+  (table) => [
+    check('techniques_category_valid', sql`${table.category} in ('manicure', 'pedicure')`),
+    check('techniques_name_not_blank', sql`length(btrim(${table.name})) > 0`),
+  ],
+)
+
+/** Технология посещения по типу услуги: снимок названия из списка и заметка. */
+export const visitTechniques = pgTable(
+  'visit_techniques',
+  {
+    visitId: uuid('visit_id')
+      .notNull()
+      .references(() => visits.id, { onDelete: 'cascade' }),
+    category: text('category').$type<TechniqueCategory>().notNull(),
+    name: varchar('name', { length: maxTechniqueNameLength }),
+    note: varchar('note', { length: maxWorkNoteLength }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.visitId, table.category] }),
+    check(
+      'visit_techniques_category_valid',
+      sql`${table.category} in ('manicure', 'pedicure')`,
+    ),
+  ],
+)
+
 export const employerPayouts = pgTable(
   'employer_payouts',
   {
     id: uuid('id').primaryKey(),
     amountInGrosze: integer('amount_in_grosze').notNull(),
     receivedDate: date('received_date', { mode: 'string' }).notNull(),
-    periodStart: date('period_start', { mode: 'string' }).notNull(),
     note: varchar('note', { length: 2000 }),
   },
   (table) => [
-    index('employer_payouts_period_received_idx').on(
-      table.periodStart,
-      table.receivedDate,
-      table.id,
-    ),
+    index('employer_payouts_received_idx').on(table.receivedDate, table.id),
     check('employer_payouts_amount_positive', sql`${table.amountInGrosze} > 0`),
-    check('employer_payouts_period_first_day', sql`extract(day from ${table.periodStart}) = 1`),
   ],
 )
 

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { ActivityForm } from '@/components/activity'
-import { DateField, MonthField } from '@/components/ui/date-field'
+import { DateField } from '@/components/ui/date-field'
 import { FieldError, FormMessage, InlineField, TextArea } from '@/components/ui/form'
 import { BottomAction, Section } from '@/components/ui/layout'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -12,7 +12,6 @@ import { parseServicePrice } from '@/lib/services/catalog'
 
 type PayoutFormProps = {
   id: string
-  month: string
   initialDate: string
   existing?: { amountInGrosze: number; note: string | null }
 }
@@ -23,7 +22,7 @@ const decimalFormat = new Intl.NumberFormat('ru-RU', {
   maximumFractionDigits: 2,
 })
 
-export function PayoutForm({ id, month, initialDate, existing }: PayoutFormProps) {
+export function PayoutForm({ id, initialDate, existing }: PayoutFormProps) {
   const router = useRouter()
   const [amount, setAmount] = useState(
     existing ? decimalFormat.format(existing.amountInGrosze / 100) : '',
@@ -45,7 +44,7 @@ export function PayoutForm({ id, month, initialDate, existing }: PayoutFormProps
             return false
           }
           setSaved(true)
-          router.replace(`/payouts?month=${result.month}`)
+          router.replace('/payouts')
         } catch {
           setErrors({ form: 'Не удалось сохранить выплату. Попробуйте ещё раз.' })
           return false
@@ -54,12 +53,8 @@ export function PayoutForm({ id, month, initialDate, existing }: PayoutFormProps
     >
       <Section
         title="Выплата"
-        invalid={Boolean(errors.amount || errors.date || errors.month)}
-        footer={
-          <FieldError id="payout-error">
-            {errors.amount ?? errors.date ?? errors.month}
-          </FieldError>
-        }
+        invalid={Boolean(errors.amount || errors.date)}
+        footer={<FieldError id="payout-error">{errors.amount ?? errors.date}</FieldError>}
       >
         <InlineField
           id="payout-amount"
@@ -82,7 +77,6 @@ export function PayoutForm({ id, month, initialDate, existing }: PayoutFormProps
           label="Дата получения"
           describedBy={errors.date ? 'payout-error' : undefined}
         />
-        <MonthField initialMonth={month} label="За какой месяц" />
       </Section>
 
       <Section
@@ -93,7 +87,7 @@ export function PayoutForm({ id, month, initialDate, existing }: PayoutFormProps
         <TextArea
           id="payout-note"
           name="note"
-          placeholder="Например, аванс или премия"
+          placeholder="Например, «ноябрь и половина декабря»"
           maxLength={2000}
           rows={3}
           value={note}

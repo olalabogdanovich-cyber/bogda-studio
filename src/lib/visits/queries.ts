@@ -1,9 +1,10 @@
 import { and, asc, desc, eq, gte, inArray, isNotNull, lt, sql } from 'drizzle-orm'
 import { db } from '@/db'
-import { clients, visits, visitServices } from '@/db/schema'
+import { clients, services, visits, visitServices, visitTechniques } from '@/db/schema'
 import { requireSession } from '@/lib/auth/require-session'
 import { shiftMonth } from '@/lib/workspace/date'
 import { isRecordId } from '@/lib/workspace/id'
+import type { Technique, TechniqueCategory } from './technique'
 
 export type VisitSummary = {
   id: string
@@ -69,28 +70,49 @@ export async function getVisit(id: string) {
       clientName: clients.name,
       clientIsOwn: clients.isOwn,
       item: visitServices,
+      itemCategory: services.category,
     })
     .from(visits)
     .leftJoin(clients, eq(visits.clientId, clients.id))
     .leftJoin(visitServices, eq(visits.id, visitServices.visitId))
+    .leftJoin(services, eq(visitServices.serviceId, services.id))
     .where(eq(visits.id, id))
     .orderBy(asc(visitServices.position))
 
   const [record] = rows
   if (!record) return undefined
 
-  const items = rows.flatMap(({ item }) => (item ? [item] : []))
+  const items = rows.flatMap(({ item, itemCategory }) =>
+    item ? [{ ...item, category: itemCategory }] : [],
+  )
+  const techniqueRows = await db
+    .select()
+    .from(visitTechniques)
+    .where(eq(visitTechniques.visitId, id))
+    .orderBy(asc(visitTechniques.category))
+  const techniques: Technique[] = techniqueRows.map(({ category, name, note }) => ({
+    category,
+    name,
+    note,
+  }))
   return {
     ...record.visit,
     clientName: record.clientName,
     clientIsOwn: record.clientIsOwn ?? false,
     items,
+    techniques,
   }
 }
 
-export type LastServices = Record<string, { serviceId: string; quantity: number }[]>
+export type LastServices = Record<
+  string,
+  {
+    services: { serviceId: string; quantity: number }[]
+    techniques: Partial<Record<TechniqueCategory, string>>
+  }
+>
 
-/** Услуги и количество из последнего посещения каждой клиентки, для подстановки в форму. */
+/** Услуги, количество и технологии из последнего посещения каждой клиентки. */
 export async function lastServicesByClient(): Promise<LastServices> {
   await requireSession()
   const latest = await db
@@ -115,13 +137,42 @@ export async function lastServicesByClient(): Promise<LastServices> {
     )
     .orderBy(asc(visitServices.position))
 
+  const techniqueRows = await db
+    .select({
+      visitId: visitTechniques.visitId,
+      category: visitTechniques.category,
+      name: visitTechniques.name,
+    })
+    .from(visitTechniques)
+    .where(
+      inArray(
+        visitTechniques.visitId,
+        latest.map((row) => row.visitId),
+      ),
+    )
+  const techniquesByVisit = new Map<string, Partial<Record<TechniqueCategory, string>>>()
+  for (const { visitId, category, name } of techniqueRows) {
+    if (name)
+      techniquesByVisit.set(visitId, { ...techniquesByVisit.get(visitId), [category]: name })
+  }
+
   const byVisit = new Map<string, { serviceId: string; quantity: number }[]>()
   for (const { visitId, serviceId, quantity } of lines) {
     byVisit.set(visitId, [...(byVisit.get(visitId) ?? []), { serviceId, quantity }])
   }
   return Object.fromEntries(
     latest.flatMap(({ clientId, visitId }) =>
-      clientId ? [[clientId, byVisit.get(visitId) ?? []]] : [],
+      clientId
+        ? [
+            [
+              clientId,
+              {
+                services: byVisit.get(visitId) ?? [],
+                techniques: techniquesByVisit.get(visitId) ?? {},
+              },
+            ],
+          ]
+        : [],
     ),
   )
 }

@@ -3,17 +3,22 @@ import { ClockIcon, PlusIcon } from '@/components/ui/icons'
 import { EmptyState, LargeTitle, Screen, Section } from '@/components/ui/layout'
 import { MonthSummary } from '@/components/ui/stat'
 import { VisitRow } from '@/components/visit-row'
-import { isPayoutMonth } from '@/lib/payouts/month'
 import { formatServicePrice } from '@/lib/services/catalog'
 import { listVisits, type VisitSummary } from '@/lib/visits/queries'
-import { dayLabel, monthTitle, shiftMonth, workspaceDate } from '@/lib/workspace/date'
+import {
+  dayLabel,
+  isMonthKey,
+  monthTitle,
+  shiftMonth,
+  workspaceDate,
+} from '@/lib/workspace/date'
 import { plural, visitWords } from '@/lib/workspace/plural'
 
 export default async function HistoryPage({ searchParams }: PageProps<'/visits'>) {
   const today = workspaceDate().iso
   const current = today.slice(0, 7)
   const requested = (await searchParams).month
-  const month = isPayoutMonth(requested) ? requested : current
+  const month = isMonthKey(requested) ? requested : current
   const visits = await listVisits({ month })
 
   const days = new Map<string, VisitSummary[]>()

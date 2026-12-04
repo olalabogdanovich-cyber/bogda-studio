@@ -8,20 +8,15 @@ import { requireSession } from '@/lib/auth/require-session'
 import { parseServicePrice } from '@/lib/services/catalog'
 import { parseVisitDate } from '@/lib/workspace/date'
 import { isRecordId } from '@/lib/workspace/id'
-import { isPayoutMonth } from './month'
 
-export type PayoutErrors = Partial<
-  Record<'amount' | 'date' | 'month' | 'note' | 'form', string>
->
-type PayoutResult = { month: string; errors?: never } | { errors: PayoutErrors }
+export type PayoutErrors = Partial<Record<'amount' | 'date' | 'note' | 'form', string>>
+type PayoutResult = { saved: true; errors?: never } | { errors: PayoutErrors }
 
 function readPayout(data: FormData) {
   const rawAmount = data.get('amount')
   const amountInGrosze = typeof rawAmount === 'string' ? parseServicePrice(rawAmount) : null
   const dateInput = data.get('date')
   const date = typeof dateInput === 'string' ? parseVisitDate(dateInput) : null
-  const monthInput = data.get('month')
-  const month = isPayoutMonth(monthInput) ? monthInput : null
   const rawNote = data.get('note')
   const note = typeof rawNote === 'string' ? rawNote.trim() : ''
 
@@ -30,10 +25,9 @@ function readPayout(data: FormData) {
     errors.amount = 'Введите сумму больше 0 zł, до двух знаков после запятой.'
   }
   if (!date) errors.date = 'Введите существующую дату в формате ДД.ММ.ГГГГ.'
-  if (!month) errors.month = 'Выберите месяц, за который получена выплата.'
   if (note.length > 2000) errors.note = 'Заметка слишком длинная.'
 
-  if (amountInGrosze === null || amountInGrosze <= 0 || !date || !month || errors.note) {
+  if (amountInGrosze === null || amountInGrosze <= 0 || !date || errors.note) {
     return { errors }
   }
 
@@ -41,10 +35,14 @@ function readPayout(data: FormData) {
     values: {
       amountInGrosze,
       receivedDate: date.toISOString().slice(0, 10),
-      periodStart: `${month}-01`,
       note: note || null,
     },
   }
+}
+
+function payoutsChanged() {
+  revalidatePath('/payouts')
+  revalidatePath('/')
 }
 
 export async function createPayout(id: string, data: FormData): Promise<PayoutResult> {
@@ -55,31 +53,24 @@ export async function createPayout(id: string, data: FormData): Promise<PayoutRe
   if (result.errors) return { errors: result.errors }
 
   try {
-    const [inserted] = await db
+    // Повторная отправка той же формы не создаёт дубликат: id выдаётся при открытии формы.
+    await db
       .insert(employerPayouts)
       .values({ id, ...result.values })
       .onConflictDoNothing({ target: employerPayouts.id })
-      .returning({ periodStart: employerPayouts.periodStart })
-
-    if (inserted) {
-      revalidatePath('/payouts')
-      return { month: inserted.periodStart.slice(0, 7) }
-    }
-
-    const [existing] = await db
-      .select({ periodStart: employerPayouts.periodStart })
+    const [saved] = await db
+      .select({ id: employerPayouts.id })
       .from(employerPayouts)
       .where(eq(employerPayouts.id, id))
       .limit(1)
-    if (existing) {
-      revalidatePath('/payouts')
-      return { month: existing.periodStart.slice(0, 7) }
-    }
+    if (!saved)
+      return { errors: { form: 'Не удалось подтвердить сохранение. Попробуйте ещё раз.' } }
   } catch {
     return { errors: { form: 'Не удалось сохранить выплату. Попробуйте ещё раз.' } }
   }
 
-  return { errors: { form: 'Не удалось подтвердить сохранение. Попробуйте ещё раз.' } }
+  payoutsChanged()
+  return { saved: true }
 }
 
 export async function updatePayout(id: string, data: FormData): Promise<PayoutResult> {
@@ -94,13 +85,14 @@ export async function updatePayout(id: string, data: FormData): Promise<PayoutRe
       .update(employerPayouts)
       .set(result.values)
       .where(eq(employerPayouts.id, id))
-      .returning({ periodStart: employerPayouts.periodStart })
+      .returning({ id: employerPayouts.id })
     if (!saved) return { errors: { form: 'Выплата не найдена.' } }
-    revalidatePath('/payouts')
-    return { month: saved.periodStart.slice(0, 7) }
   } catch {
     return { errors: { form: 'Не удалось сохранить изменения. Попробуйте ещё раз.' } }
   }
+
+  payoutsChanged()
+  return { saved: true }
 }
 
 /** Удаляет ошибочную выплату. Сводка месяца пересчитывается из оставшихся записей. */
@@ -118,7 +110,6 @@ export async function deletePayout(id: string): Promise<{ error?: string }> {
     return { error: 'Не удалось удалить выплату. Попробуйте ещё раз.' }
   }
 
-  revalidatePath('/payouts')
-  revalidatePath('/')
+  payoutsChanged()
   return {}
 }

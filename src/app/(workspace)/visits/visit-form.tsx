@@ -5,10 +5,17 @@ import { useEffect, useRef, useState } from 'react'
 import { ActivityForm } from '@/components/activity'
 import { ClientRow, lastVisitLabel } from '@/components/client-row'
 import { Button } from '@/components/ui/button'
-import { Segmented, Stepper } from '@/components/ui/controls'
+import { ChoiceList, Segmented, Stepper } from '@/components/ui/controls'
 import { DateField } from '@/components/ui/date-field'
 import { ExpandableRow } from '@/components/ui/expandable-row'
-import { FieldError, FormMessage, Hint, InlineField, TextField } from '@/components/ui/form'
+import {
+  FieldError,
+  FormMessage,
+  Hint,
+  InlineField,
+  TextArea,
+  TextField,
+} from '@/components/ui/form'
 import { PlusIcon, SearchIcon } from '@/components/ui/icons'
 import { BottomAction, Section } from '@/components/ui/layout'
 import { Avatar, Row } from '@/components/ui/row'
@@ -23,6 +30,11 @@ import {
 } from '@/lib/services/catalog'
 import { visitAccrual } from '@/lib/payouts/percent'
 import { createVisit, updateVisit, type VisitErrors } from '@/lib/visits/actions'
+import {
+  techniqueCategories,
+  type Technique,
+  type TechniqueCategory,
+} from '@/lib/visits/technique'
 import type { LastServices } from '@/lib/visits/queries'
 import { rowDayLabel, workspaceDate } from '@/lib/workspace/date'
 
@@ -38,6 +50,8 @@ type SavedItem = {
   name: string
   unitPriceInGrosze: number
   quantity: number
+  /** Тип услуги строки, чтобы понять, для какой технологии она. */
+  category: ServiceCategory | null
 }
 type VisitItem = { key: number; serviceId: string; quantity: number; original?: SavedItem }
 type EditValues = {
@@ -47,7 +61,10 @@ type EditValues = {
   totalInGrosze: number
   tipsInGrosze: number
   payoutPercent: number
+  techniques: Technique[]
 }
+/** name — название технологии из списка, '' — не указано. */
+type TechniqueState = { name: string; note: string }
 type ClientMode = 'existing' | 'new' | 'one-off'
 
 const clientModes = [
@@ -72,6 +89,7 @@ export function VisitForm({
   edit,
   lastServices,
   defaultPercent,
+  techniqueOptions,
 }: {
   id: string
   initialDate: string
@@ -82,6 +100,8 @@ export function VisitForm({
   lastServices?: LastServices
   /** Процент мастера по умолчанию: подставляется в новое посещение и стоит первым вариантом. */
   defaultPercent?: number
+  /** Список технологий мастера, из которого выбирают технологию посещения. */
+  techniqueOptions: { category: TechniqueCategory; name: string }[]
 }) {
   const router = useRouter()
   const picker = useRef<HTMLDialogElement>(null)
@@ -93,6 +113,18 @@ export function VisitForm({
   const [browsing, setBrowsing] = useState(false)
   const [clientLimit, setClientLimit] = useState(clientPage)
   const [prefilled, setPrefilled] = useState(false)
+  const [techniques, setTechniques] = useState<Record<TechniqueCategory, TechniqueState>>(
+    () => {
+      const saved = new Map(
+        edit?.techniques.map((technique) => [technique.category, technique]),
+      )
+      const initial = (category: TechniqueCategory) => ({
+        name: saved.get(category)?.name ?? '',
+        note: saved.get(category)?.note ?? '',
+      })
+      return { manicure: initial('manicure'), pedicure: initial('pedicure') }
+    },
+  )
   const [clientName, setClientName] = useState('')
   const [items, setItems] = useState<VisitItem[]>(
     () =>
@@ -127,6 +159,15 @@ export function VisitForm({
       : (byId.get(serviceId)?.priceInGrosze ?? 0)
   const nameOf = ({ original, serviceId }: VisitItem) =>
     original?.serviceId === serviceId ? original.name : (byId.get(serviceId)?.name ?? '')
+  const categoryOf = ({ original, serviceId }: VisitItem) =>
+    original?.serviceId === serviceId ? original.category : byId.get(serviceId)?.category
+  const namesFor = (category: TechniqueCategory) =>
+    techniqueOptions
+      .filter((option) => option.category === category)
+      .map((option) => option.name)
+  const presentTechniques = techniqueCategories.filter(([category]) =>
+    items.some((item) => categoryOf(item) === category),
+  )
   const subtotal = items.reduce((total, item) => total + priceOf(item) * item.quantity, 0)
   const totalValue = override === undefined ? subtotal : parseServicePrice(override)
   const percentChoice = customPercent ? 'custom' : percent === basePercent ? 'default' : 'all'
@@ -170,9 +211,16 @@ export function VisitForm({
     clearError('client')
     // Подставляем услуги прошлого посещения, если мастер ещё не выбирала их сама.
     if (!edit && (items.length === 0 || prefilled)) {
-      const previous = (lastServices?.[option.id] ?? []).filter(({ serviceId }) =>
-        byId.has(serviceId),
-      )
+      const last = lastServices?.[option.id]
+      const previous = (last?.services ?? []).filter(({ serviceId }) => byId.has(serviceId))
+      const stillListed = (category: TechniqueCategory) => {
+        const name = last?.techniques[category]
+        return name && namesFor(category).includes(name) ? name : ''
+      }
+      setTechniques({
+        manicure: { name: stillListed('manicure'), note: '' },
+        pedicure: { name: stillListed('pedicure'), note: '' },
+      })
       setItems(
         previous.map(({ serviceId, quantity }) => ({
           key: nextRow.current++,
@@ -199,6 +247,11 @@ export function VisitForm({
     )
     clearError('services')
     picker.current?.close()
+  }
+
+  function updateTechnique(category: TechniqueCategory, patch: Partial<TechniqueState>) {
+    setPrefilled(false)
+    setTechniques((current) => ({ ...current, [category]: { ...current[category], ...patch } }))
   }
 
   function setQuantity(key: number, quantity: number) {
@@ -395,7 +448,7 @@ export function VisitForm({
                 сохранением.
               </Hint>
             )}
-            <FieldError>{errors.services}</FieldError>
+            <FieldError>{errors.services ?? errors.technique}</FieldError>
           </>
         }
       >
@@ -443,6 +496,56 @@ export function VisitForm({
           }
           onClick={() => picker.current?.showModal()}
         />
+        {presentTechniques.map(([category, label]) => {
+          const technique = techniques[category]
+          const names = namesFor(category)
+          // Сохранённое название, которого уже нет в списке, остаётся доступным в исправлении.
+          const options = [
+            ...(technique.name && !names.includes(technique.name) ? [technique.name] : []),
+            ...names,
+          ].map((name) => [name, name] as const)
+          return (
+            <ExpandableRow
+              key={category}
+              title={`${label} · ${technique.name || 'не указано'}`}
+              subtitle="Как делали"
+            >
+              {options.length > 0 ? (
+                <ChoiceList
+                  label={`Технология: ${label.toLocaleLowerCase('ru')}`}
+                  value={technique.name}
+                  options={[...options, ['', 'Не указано'] as const]}
+                  onChange={(name) => updateTechnique(category, { name })}
+                />
+              ) : (
+                <div className="ds-card-body">
+                  <p className="ds-subhead">
+                    В списке пока нет технологий {label === 'Маникюр' ? 'маникюра' : 'педикюра'}
+                    . Добавьте их в «Ещё» → «Технологии».
+                  </p>
+                </div>
+              )}
+              <TextArea
+                id={`visit-note-${category}`}
+                placeholder="Заметка: бренд, эксперимент, что не понравилось"
+                rows={2}
+                maxLength={2000}
+                value={technique.note}
+                onChange={(event) => updateTechnique(category, { note: event.target.value })}
+              />
+            </ExpandableRow>
+          )
+        })}
+        {presentTechniques.map(([category]) => (
+          <span key={category} hidden>
+            <input
+              type="hidden"
+              name={`technique.${category}`}
+              value={techniques[category].name}
+            />
+            <input type="hidden" name={`note.${category}`} value={techniques[category].note} />
+          </span>
+        ))}
       </Section>
 
       <Section

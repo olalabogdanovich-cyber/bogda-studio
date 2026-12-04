@@ -3,13 +3,19 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { getDb } from '@/db'
-import { clients, services, visits, visitServices } from '@/db/schema'
+import { clients, services, visits, visitServices, visitTechniques } from '@/db/schema'
 import { requireSession } from '@/lib/auth/require-session'
 import { readClientFields } from '@/lib/clients/fields'
 import { parsePayoutPercent } from '@/lib/payouts/percent'
 import { maxPriceInGrosze, parseServicePrice } from '@/lib/services/catalog'
 import { parseVisitDate } from '@/lib/workspace/date'
 import { isRecordId } from '@/lib/workspace/id'
+import {
+  isTechniqueCategory,
+  maxTechniqueNameLength,
+  maxWorkNoteLength,
+  type Technique,
+} from './technique'
 
 export type VisitErrors = Partial<
   Record<
@@ -21,6 +27,7 @@ export type VisitErrors = Partial<
     | 'total'
     | 'tips'
     | 'percent'
+    | 'technique'
     | 'form'
     | 'conflict',
     string
@@ -48,6 +55,7 @@ type VisitDraft =
         payoutPercent: number
       }
       lines: SavedLine[]
+      techniques: Technique[]
       newClient: (typeof clients.$inferInsert & { id: string }) | null
     }
 
@@ -61,6 +69,14 @@ function visitSaved(id: string, ...clientIds: (string | null)[]) {
     if (clientId) revalidatePath(`/clients/${clientId}`)
   }
   return { id }
+}
+
+/**
+ * Литерал массива Postgres для одного параметра: внутри sql`` Drizzle раскрывает JS-массив
+ * в список параметров. Значения уже проверены по белому списку (типы услуг).
+ */
+function textArray(values: readonly string[]) {
+  return `{${values.join(',')}}`
 }
 
 function saveError(): VisitResult {
@@ -200,6 +216,23 @@ async function prepareVisit(
   if (totalInGrosze > maxPriceInGrosze)
     return { errors: { total: 'Стоимость превышает допустимую сумму.' } }
 
+  // Технология сохраняется только для маникюра и педикюра, которые есть среди услуг.
+  const categoryRows = await db
+    .select({ category: services.category })
+    .from(services)
+    .where(inArray(services.id, serviceIds))
+  const techniques: Technique[] = []
+  for (const category of new Set(categoryRows.map((row) => row.category))) {
+    if (!isTechniqueCategory(category)) continue
+    const rawName = data.get(`technique.${category}`)
+    const name = typeof rawName === 'string' ? rawName.trim() : ''
+    const rawNote = data.get(`note.${category}`)
+    const note = typeof rawNote === 'string' ? rawNote.trim() : ''
+    if (name.length > maxTechniqueNameLength || note.length > maxWorkNoteLength)
+      return { errors: { technique: 'Название или заметка технологии слишком длинные.' } }
+    if (name || note) techniques.push({ category, name: name || null, note: note || null })
+  }
+
   return {
     visit: {
       id,
@@ -210,6 +243,7 @@ async function prepareVisit(
       payoutPercent,
     },
     lines,
+    techniques,
     newClient,
   }
 }
@@ -243,15 +277,23 @@ export async function createVisit(data: FormData): Promise<VisitResult> {
   try {
     const draft = await prepareVisit(data, id)
     if (draft.errors) return { errors: draft.errors }
-    const { visit, lines, newClient } = draft
+    const { visit, lines, techniques, newClient } = draft
     const insertVisit = db.insert(visits).values(visit)
     const insertLines = db.insert(visitServices).values(lines)
+    const insertTechniques = techniques.length
+      ? [
+          db
+            .insert(visitTechniques)
+            .values(techniques.map((technique) => ({ visitId: id, ...technique }))),
+        ]
+      : []
 
-    await db.batch(
-      newClient
-        ? [db.insert(clients).values(newClient), insertVisit, insertLines]
-        : [insertVisit, insertLines],
-    )
+    await db.batch([
+      ...(newClient ? [db.insert(clients).values(newClient)] : []),
+      insertVisit,
+      insertLines,
+      ...insertTechniques,
+    ] as unknown as Parameters<typeof db.batch>[0])
     return visitSaved(id, visit.clientId)
   } catch {
     try {
@@ -294,7 +336,24 @@ export async function updateVisit(
       .where(eq(visitServices.visitId, id))
     const draft = await prepareVisit(data, id, originalLines)
     if (draft.errors) return { errors: draft.errors }
-    const { visit, lines, newClient } = draft
+    const { visit, lines, techniques, newClient } = draft
+    const techniqueRows = sql.join(
+      techniques.map(
+        (row) => sql`(${row.category}::text, ${row.name}::text, ${row.note}::text)`,
+      ),
+      sql`, `,
+    )
+    // Типы услуг, которых больше нет в посещении, теряют технологию; остальные обновляются.
+    const writtenTechniques = techniques.length
+      ? sql`,
+      written_techniques as (
+        insert into ${visitTechniques} (visit_id, category, name, note)
+        select updated_visit.id, item.category, item.name, item.note
+        from updated_visit cross join (values ${techniqueRows}) as item(category, name, note)
+        on conflict (visit_id, category) do update
+        set name = excluded.name, note = excluded.note
+      )`
+      : sql``
     const serviceRows = sql.join(
       lines.map(
         (row) =>
@@ -341,7 +400,12 @@ export async function updateVisit(
         on conflict (visit_id, position) do update
         set service_id = excluded.service_id, name = excluded.name,
             unit_price_in_grosze = excluded.unit_price_in_grosze, quantity = excluded.quantity
-      )
+      ),
+      removed_techniques as (
+        delete from ${visitTechniques}
+        where visit_id = (select id from updated_visit)
+          and not (category = any(${textArray(techniques.map((row) => row.category))}::text[]))
+      )${writtenTechniques}
       select id from updated_visit
     `)
     if (result.rows.length === 0) return editConflict()

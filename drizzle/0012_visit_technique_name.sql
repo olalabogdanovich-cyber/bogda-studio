@@ -1,0 +1,1 @@
+ALTER TABLE "visit_techniques" ADD COLUMN "name" varchar(120);

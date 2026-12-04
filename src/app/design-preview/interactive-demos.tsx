@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
-import { ChoiceList, Segmented, Stepper } from '@/components/ui/controls'
+import { CheckList, ChoiceList, Segmented, Stepper } from '@/components/ui/controls'
 import { DateField, MonthField } from '@/components/ui/date-field'
 import { ExpandableRow } from '@/components/ui/expandable-row'
 import { PlusIcon } from '@/components/ui/icons'
@@ -32,6 +32,7 @@ export function InteractiveDemos() {
   const [quantity, setQuantity] = useState(1)
   const [removed, setRemoved] = useState(false)
   const [share, setShare] = useState(40)
+  const [layers, setLayers] = useState<string[]>(['base', 'color', 'top'])
   const sheet = useRef<HTMLDialogElement>(null)
 
   return (
@@ -50,6 +51,19 @@ export function InteractiveDemos() {
           value={choice}
           options={choices}
           onChange={setChoice}
+        />
+      </Section>
+
+      <Section title="Несколько галочек">
+        <CheckList
+          label="Слои"
+          values={layers}
+          options={[
+            ['base', 'База'],
+            ['color', 'Цвет'],
+            ['top', 'Топ'],
+          ]}
+          onChange={setLayers}
         />
       </Section>
 

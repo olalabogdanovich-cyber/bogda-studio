@@ -59,6 +59,7 @@ const sections = [
   ['/clients', '/clients'],
   ['/services', '/services'],
   ['/payouts', '/payouts'],
+  ['/techniques', '/techniques'],
 ]
 const details = []
 if (await check('/')) {
@@ -73,6 +74,7 @@ if (await check('/')) {
     '/services/new',
     '/payouts/new',
     '/settings',
+    '/techniques/new',
   ])
     await check(path)
   for (const link of details) {

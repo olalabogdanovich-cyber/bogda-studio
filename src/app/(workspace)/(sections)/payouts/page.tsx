@@ -2,63 +2,49 @@ import { IconButton } from '@/components/ui/button'
 import { NoteIcon, PlusIcon, WalletIcon } from '@/components/ui/icons'
 import { EmptyState, Footnote, LargeTitle, Screen, Section } from '@/components/ui/layout'
 import { Row, RowIcon } from '@/components/ui/row'
-import { MonthSummary, Stat } from '@/components/ui/stat'
-import { payoutMonth } from '@/lib/payouts/month'
-import { getPayoutPercent } from '@/lib/settings/queries'
-import { monthlyPayouts } from '@/lib/payouts/queries'
+import { Stat } from '@/components/ui/stat'
+import { employerDebt, listPayouts } from '@/lib/payouts/queries'
 import { formatServicePrice } from '@/lib/services/catalog'
-import {
-  dayLabel,
-  monthTitle,
-  rowDayLabel,
-  shiftMonth,
-  workspaceDate,
-} from '@/lib/workspace/date'
-import { payoutWords, plural } from '@/lib/workspace/plural'
+import { getPayoutPercent } from '@/lib/settings/queries'
+import { dayLabel, dayMonthLabel, rowDayLabel, workspaceDate } from '@/lib/workspace/date'
 
-export default async function PayoutsPage({ searchParams }: PageProps<'/payouts'>) {
-  const month = payoutMonth((await searchParams).month)
-  const [{ payouts, summary }, payoutPercent] = await Promise.all([
-    monthlyPayouts(month),
+export default async function PayoutsPage() {
+  const [debt, payouts, payoutPercent] = await Promise.all([
+    employerDebt(),
+    listPayouts(),
     getPayoutPercent(),
   ])
   const today = workspaceDate().iso
-  const overpaid = summary.overpaid > BigInt(0)
+  const overpaid = debt.overpaid > BigInt(0)
 
   return (
     <Screen>
       <LargeTitle
         title="Выплаты"
         action={
-          <IconButton label="Добавить выплату" href={`/payouts/new?month=${month}`}>
+          <IconButton label="Добавить выплату" href="/payouts/new">
             <PlusIcon />
           </IconButton>
         }
       />
 
-      <MonthSummary
-        label={monthTitle(month)}
-        note={payouts.length ? plural(payouts.length, payoutWords) : 'Выплат пока нет'}
-        prevHref={`/payouts?month=${shiftMonth(month, -1)}`}
-        nextHref={`/payouts?month=${shiftMonth(month, 1)}`}
-      />
-
       <Stat
-        label={overpaid ? 'Переплата' : 'Осталось получить'}
-        value={formatServicePrice(overpaid ? summary.overpaid : summary.outstanding)}
+        label={overpaid ? 'Переплата' : 'Долг работодателя'}
+        value={formatServicePrice(overpaid ? debt.overpaid : debt.outstanding)}
         tone="accent"
+        note={
+          debt.unpaidSince
+            ? `Не оплачены посещения с ${dayMonthLabel(debt.unpaidSince, today)}`
+            : 'Долг закрыт'
+        }
       >
-        <Row compact title="Моя часть за услуги" value={formatServicePrice(summary.accrued)} />
-        <Row
-          compact
-          title="Получено от работодателя"
-          value={formatServicePrice(summary.paid)}
-        />
-        <Row compact title="Чаевые" value={formatServicePrice(summary.tips)} />
+        <Row compact title="Моя часть за всё время" value={formatServicePrice(debt.accrued)} />
+        <Row compact title="Получено за всё время" value={formatServicePrice(debt.paid)} />
       </Stat>
       <Footnote>
-        Моя часть — процент от стоимости услуг каждого посещения. Для новых посещений сейчас
-        {payoutPercent}%, процент меняется в «Ещё». Чаевые учитываются отдельно.
+        Моя часть — процент от стоимости услуг каждого посещения. Для новых посещений сейчас{' '}
+        {payoutPercent}%, процент меняется в «Ещё». Выплаты засчитываются за посещения по
+        порядку дат. Чаевые в долг не входят.
       </Footnote>
 
       {payouts.length > 0 ? (
@@ -78,7 +64,7 @@ export default async function PayoutsPage({ searchParams }: PageProps<'/payouts'
       ) : (
         <EmptyState
           icon={<WalletIcon />}
-          title="За этот месяц выплат нет"
+          title="Выплат пока нет"
           text="Добавьте выплату, когда получите деньги от работодателя."
         />
       )}

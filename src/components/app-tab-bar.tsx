@@ -13,6 +13,7 @@ import {
   PercentIcon,
   PersonIcon,
   RefreshIcon,
+  SparkIcon,
   TagIcon,
   WalletIcon,
 } from '@/components/ui/icons'
@@ -31,6 +32,7 @@ const tabs = [
 
 const moreSections = [
   { href: '/services', label: 'Услуги и цены', icon: <TagIcon /> },
+  { href: '/techniques', label: 'Технологии', icon: <SparkIcon /> },
   { href: '/payouts', label: 'Выплаты', icon: <WalletIcon /> },
 ]
 

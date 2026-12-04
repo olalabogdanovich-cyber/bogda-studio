@@ -41,7 +41,7 @@ export function ChoiceList<T extends string>({
   options,
   onChange,
 }: {
-  name: string
+  name?: string
   label: string
   value: T | ''
   options: readonly (readonly [T, string])[]
@@ -49,7 +49,7 @@ export function ChoiceList<T extends string>({
 }) {
   return (
     <div role="radiogroup" aria-label={label}>
-      <input type="hidden" name={name} value={value} />
+      {name && <input type="hidden" name={name} value={value} />}
       {options.map(([option, text]) => (
         <button
           key={option}
@@ -69,6 +69,59 @@ export function ChoiceList<T extends string>({
           )}
         </button>
       ))}
+    </div>
+  )
+}
+
+/**
+ * Выбор нескольких вариантов галочками в строках карточки, например слои технологии.
+ * name отправляет каждое отмеченное значение отдельным скрытым полем.
+ */
+export function CheckList<T extends string>({
+  name,
+  label,
+  values,
+  options,
+  onChange,
+}: {
+  name?: string
+  label: string
+  values: readonly T[]
+  options: readonly (readonly [T, string])[]
+  onChange: (values: T[]) => void
+}) {
+  return (
+    <div role="group" aria-label={label}>
+      {name &&
+        values.map((value) => <input key={value} type="hidden" name={name} value={value} />)}
+      {options.map(([option, text]) => {
+        const checked = values.includes(option)
+        return (
+          <button
+            key={option}
+            type="button"
+            role="checkbox"
+            aria-checked={checked}
+            className="ds-row"
+            onClick={() =>
+              onChange(
+                checked
+                  ? values.filter((value) => value !== option)
+                  : options
+                      .map(([value]) => value)
+                      .filter((value) => value === option || values.includes(value)),
+              )
+            }
+          >
+            <span className="ds-check-box" data-checked={checked ? '' : undefined}>
+              {checked && <CheckIcon size={16} />}
+            </span>
+            <span className="ds-row-main">
+              <span className="ds-row-title">{text}</span>
+            </span>
+          </button>
+        )
+      })}
     </div>
   )
 }

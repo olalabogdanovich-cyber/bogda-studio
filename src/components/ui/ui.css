@@ -463,6 +463,23 @@ html:has(.ds-sheet[open]) {
     color: var(--ds-accent);
   }
 
+  /* Квадратная галочка множественного выбора (CheckList). */
+  .ds-check-box {
+    display: grid;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    place-items: center;
+    border: 1.5px solid var(--ds-text-3);
+    border-radius: 0.4375rem;
+    color: var(--ds-on-accent);
+  }
+
+  .ds-check-box[data-checked] {
+    border-color: var(--ds-accent);
+    background: var(--ds-accent);
+  }
+
   .ds-row-icon {
     display: grid;
     flex: none;
