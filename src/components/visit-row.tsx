@@ -29,7 +29,7 @@ export function VisitRow({
       href={`/visits/${visit.id}`}
       leading={
         by === 'client' ? (
-          <Avatar name={visit.clientName} />
+          <Avatar name={visit.clientName} own={visit.clientIsOwn ?? false} />
         ) : (
           <RowIcon>
             <CalendarIcon />

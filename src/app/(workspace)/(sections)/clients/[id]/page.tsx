@@ -11,7 +11,9 @@ import {
 } from '@/components/ui/layout'
 import { Row } from '@/components/ui/row'
 import { Stat } from '@/components/ui/stat'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { VisitRow } from '@/components/visit-row'
+import { deleteClient } from '@/lib/clients/actions'
 import { getClient } from '@/lib/clients/queries'
 import { formatServicePrice } from '@/lib/services/catalog'
 import { listVisits } from '@/lib/visits/queries'
@@ -29,8 +31,18 @@ export default async function ClientPage({ params }: PageProps<'/clients/[id]'>)
 
   return (
     <Screen>
-      <NavBar back={{ href: '/clients', label: 'Клиентки' }} />
-      <LargeTitle eyebrow="Клиентка" title={client.name} />
+      <NavBar
+        back={{ href: '/clients', label: 'Клиентки' }}
+        action={
+          <Button variant="plain" href={`/clients/${client.id}/edit`}>
+            Изменить
+          </Button>
+        }
+      />
+      <LargeTitle
+        eyebrow={client.isOwn ? 'Моя клиентка' : 'Клиентка салона'}
+        title={client.name}
+      />
 
       {visits.length > 0 && (
         <Stat
@@ -66,6 +78,19 @@ export default async function ClientPage({ params }: PageProps<'/clients/[id]'>)
           }
         />
       )}
+
+      <ConfirmAction
+        label="Удалить карточку"
+        title="Удалить карточку?"
+        message={
+          visits.length
+            ? `Карточка «${client.name}» исчезнет из списка клиенток. ${plural(visits.length, visitWords)} останутся в истории как «Разовый визит», суммы и начисления не изменятся.`
+            : `Карточка «${client.name}» исчезнет из списка клиенток.`
+        }
+        confirmLabel="Удалить"
+        action={deleteClient.bind(null, client.id)}
+        redirectTo="/clients"
+      />
     </Screen>
   )
 }

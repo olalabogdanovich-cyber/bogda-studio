@@ -102,3 +102,23 @@ export async function updatePayout(id: string, data: FormData): Promise<PayoutRe
     return { errors: { form: 'Не удалось сохранить изменения. Попробуйте ещё раз.' } }
   }
 }
+
+/** Удаляет ошибочную выплату. Сводка месяца пересчитывается из оставшихся записей. */
+export async function deletePayout(id: string): Promise<{ error?: string }> {
+  await requireSession()
+  if (!isRecordId(id)) return { error: 'Выплата не найдена.' }
+
+  try {
+    const [deleted] = await db
+      .delete(employerPayouts)
+      .where(eq(employerPayouts.id, id))
+      .returning({ id: employerPayouts.id })
+    if (!deleted) return { error: 'Выплата уже удалена.' }
+  } catch {
+    return { error: 'Не удалось удалить выплату. Попробуйте ещё раз.' }
+  }
+
+  revalidatePath('/payouts')
+  revalidatePath('/')
+  return {}
+}

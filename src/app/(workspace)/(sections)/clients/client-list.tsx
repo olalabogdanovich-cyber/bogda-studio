@@ -1,16 +1,16 @@
 'use client'
 
 import { useState } from 'react'
+import { ClientRow } from '@/components/client-row'
 import { Button } from '@/components/ui/button'
 import { TextField } from '@/components/ui/form'
 import { PersonIcon, SearchIcon } from '@/components/ui/icons'
 import { Card, EmptyState, Footnote } from '@/components/ui/layout'
-import { Avatar, Row } from '@/components/ui/row'
 import { matchingClients, type ClientOption } from '@/lib/clients/fields'
 
-export function ClientList({ clients }: { clients: ClientOption[] }) {
+export function ClientList({ clients, today }: { clients: ClientOption[]; today: string }) {
   const [query, setQuery] = useState('')
-  const matches = matchingClients(clients, query)
+  const matches = matchingClients(byLastVisit(clients), query)
 
   if (clients.length === 0) {
     return (
@@ -43,12 +43,12 @@ export function ClientList({ clients }: { clients: ClientOption[] }) {
       {matches.length > 0 ? (
         <section className="ds-section" aria-label="Список клиенток">
           <Card>
-            {matches.map(({ id, name }) => (
-              <Row
-                key={id}
-                href={`/clients/${id}`}
-                leading={<Avatar name={name} />}
-                title={name}
+            {matches.map((client) => (
+              <ClientRow
+                key={client.id}
+                client={client}
+                today={today}
+                href={`/clients/${client.id}`}
               />
             ))}
           </Card>
@@ -64,5 +64,14 @@ export function ClientList({ clients }: { clients: ClientOption[] }) {
         />
       )}
     </>
+  )
+}
+
+/** Сверху те, кто был недавно; кто ещё не приходил — в конце по алфавиту. */
+function byLastVisit(clients: ClientOption[]) {
+  return [...clients].sort(
+    (a, b) =>
+      (b.lastVisit ?? '').localeCompare(a.lastVisit ?? '') ||
+      a.name.localeCompare(b.name, 'ru'),
   )
 }

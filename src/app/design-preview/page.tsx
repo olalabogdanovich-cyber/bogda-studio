@@ -30,6 +30,7 @@ const swatches = [
   ['--ds-accent', 'Акцент'],
   ['--ds-accent-soft', 'Мягкий акцент'],
   ['--ds-danger', 'Опасное действие'],
+  ['--ds-own-soft', 'Моя клиентка'],
 ] as const
 
 /**
@@ -118,6 +119,11 @@ export default async function DesignSystemPage() {
           subtitle="Открывает экран — шеврон"
           value="180,00 zł"
           valueNote="Сегодня"
+        />
+        <Row
+          leading={<Avatar name="Зося Новак" own />}
+          title="Зося Новак"
+          subtitle="Моя клиентка — золотистый аватар"
         />
         <Row leading={<Avatar name={null} />} title="Разовый визит" subtitle="Без карточки" />
         <Row

@@ -39,6 +39,7 @@ export default async function EditVisitPage({ params }: PageProps<'/visits/[id]/
             items: visit.items,
             totalInGrosze: visit.totalInGrosze,
             tipsInGrosze: visit.tipsInGrosze,
+            payoutPercent: visit.payoutPercent,
           }}
         />
       )}

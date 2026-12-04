@@ -58,7 +58,12 @@ export default async function ServicesPage() {
               >
                 {services.length ? (
                   services.map(({ id, name, priceInGrosze }) => (
-                    <Row key={id} title={name} value={formatServicePrice(priceInGrosze)} />
+                    <Row
+                      key={id}
+                      href={`/services/${id}`}
+                      title={name}
+                      value={formatServicePrice(priceInGrosze)}
+                    />
                   ))
                 ) : (
                   <Row title={<span className="text-muted">Пока нет услуг</span>} compact />

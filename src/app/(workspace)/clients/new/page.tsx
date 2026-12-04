@@ -1,6 +1,6 @@
 import { LargeTitle, NavBar, Screen } from '@/components/ui/layout'
 import { requireSession } from '@/lib/auth/require-session'
-import { ClientForm } from './client-form'
+import { ClientForm } from '../client-form'
 
 export default async function NewClientPage() {
   await requireSession()

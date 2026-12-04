@@ -4,18 +4,16 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { ActivityForm } from '@/components/activity'
 import { ChoiceList } from '@/components/ui/controls'
-import { FieldError, FormMessage, InlineField, TextField } from '@/components/ui/form'
+import { FieldError, FormMessage, Hint, InlineField, TextField } from '@/components/ui/form'
 import { BottomAction, Section } from '@/components/ui/layout'
 import { SubmitButton } from '@/components/ui/submit-button'
-import { createService } from '@/lib/services/actions'
+import { createService, updateService, type ServiceErrors } from '@/lib/services/actions'
 import {
   maxServiceNameLength,
   parseServicePrice,
   serviceCategories,
   type ServiceCategory,
 } from '@/lib/services/catalog'
-
-type ServiceErrors = NonNullable<Awaited<ReturnType<typeof createService>>['errors']>
 
 const categories = Object.entries(serviceCategories) as [ServiceCategory, string][]
 const decimalFormat = new Intl.NumberFormat('ru-RU', {
@@ -24,11 +22,20 @@ const decimalFormat = new Intl.NumberFormat('ru-RU', {
   maximumFractionDigits: 2,
 })
 
-export function ServiceForm({ initialCategory }: { initialCategory?: ServiceCategory }) {
+/** Новая услуга или исправление существующей (edit). */
+export function ServiceForm({
+  initialCategory,
+  edit,
+}: {
+  initialCategory?: ServiceCategory
+  edit?: { id: string; name: string; category: ServiceCategory; priceInGrosze: number }
+}) {
   const router = useRouter()
-  const [name, setName] = useState('')
-  const [category, setCategory] = useState<ServiceCategory | ''>(initialCategory ?? '')
-  const [price, setPrice] = useState('')
+  const [name, setName] = useState(edit?.name ?? '')
+  const [category, setCategory] = useState<ServiceCategory | ''>(
+    edit?.category ?? initialCategory ?? '',
+  )
+  const [price, setPrice] = useState(edit ? decimalFormat.format(edit.priceInGrosze / 100) : '')
   const [errors, setErrors] = useState<ServiceErrors>({})
 
   return (
@@ -36,7 +43,7 @@ export function ServiceForm({ initialCategory }: { initialCategory?: ServiceCate
       className="contents"
       noValidate
       action={async (data) => {
-        const result = await createService(data)
+        const result = edit ? await updateService(edit.id, data) : await createService(data)
         if (result.errors) {
           setErrors(result.errors)
           return false
@@ -47,7 +54,17 @@ export function ServiceForm({ initialCategory }: { initialCategory?: ServiceCate
       <Section
         title="Услуга"
         invalid={Boolean(errors.name || errors.price)}
-        footer={<FieldError id="service-error">{errors.name ?? errors.price}</FieldError>}
+        footer={
+          <>
+            {edit && (
+              <Hint>
+                Новая цена применится к новым посещениям. Сохранённые посещения сохранят
+                прежнюю.
+              </Hint>
+            )}
+            <FieldError id="service-error">{errors.name ?? errors.price}</FieldError>
+          </>
+        }
       >
         <TextField
           id="service-name"
@@ -95,7 +112,7 @@ export function ServiceForm({ initialCategory }: { initialCategory?: ServiceCate
       <FormMessage>{errors.form}</FormMessage>
 
       <BottomAction standalone>
-        <SubmitButton>Сохранить услугу</SubmitButton>
+        <SubmitButton>{edit ? 'Сохранить изменения' : 'Сохранить услугу'}</SubmitButton>
       </BottomAction>
     </ActivityForm>
   )

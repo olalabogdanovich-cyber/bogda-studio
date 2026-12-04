@@ -24,6 +24,8 @@
   --ds-overlay: rgb(30 15 20 / 0.38);
   --ds-glass: rgb(255 255 255 / 0.78);
   --ds-segment-on: #ffffff;
+  --ds-own: #8a5a10;
+  --ds-own-soft: #f5e6c8;
 
   --ds-radius-card: 1rem;
   --ds-radius-control: 0.875rem;
@@ -52,6 +54,8 @@
   --ds-overlay: rgb(0 0 0 / 0.55);
   --ds-glass: rgb(35 23 25 / 0.8);
   --ds-segment-on: #4d3740;
+  --ds-own: #f0c879;
+  --ds-own-soft: #3b2f1a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -74,6 +78,8 @@
     --ds-overlay: rgb(0 0 0 / 0.55);
     --ds-glass: rgb(35 23 25 / 0.8);
     --ds-segment-on: #4d3740;
+    --ds-own: #f0c879;
+    --ds-own-soft: #3b2f1a;
   }
 }
 
@@ -449,6 +455,11 @@ html:has(.ds-sheet[open]) {
     color: var(--ds-accent);
     font-size: 0.9375rem;
     font-weight: 600;
+  }
+
+  .ds-avatar[data-tone='own'] {
+    background: var(--ds-own-soft);
+    color: var(--ds-own);
   }
 
   .ds-avatar[data-empty] {

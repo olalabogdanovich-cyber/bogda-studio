@@ -3,12 +3,19 @@ import { AlertIcon, TagIcon } from '@/components/ui/icons'
 import { EmptyState, LargeTitle, NavBar, Screen } from '@/components/ui/layout'
 import { listClients } from '@/lib/clients/queries'
 import { listServices } from '@/lib/services/queries'
+import { getPayoutPercent } from '@/lib/settings/queries'
+import { lastServicesByClient } from '@/lib/visits/queries'
 import { workspaceDate } from '@/lib/workspace/date'
 import { VisitForm } from '../visit-form'
 
 export default async function NewVisitPage({ searchParams }: PageProps<'/visits/new'>) {
   const { from } = await searchParams
-  const [clients, catalog] = await Promise.all([listClients(), listServices()])
+  const [clients, catalog, lastServices, defaultPercent] = await Promise.all([
+    listClients(),
+    listServices(),
+    lastServicesByClient(),
+    getPayoutPercent(),
+  ])
 
   return (
     <Screen cta={catalog?.length ? 'standalone' : 'none'}>
@@ -28,6 +35,8 @@ export default async function NewVisitPage({ searchParams }: PageProps<'/visits/
           initialDate={workspaceDate().numeric}
           clients={clients}
           catalog={catalog}
+          lastServices={lastServices}
+          defaultPercent={defaultPercent}
         />
       ) : (
         <EmptyState

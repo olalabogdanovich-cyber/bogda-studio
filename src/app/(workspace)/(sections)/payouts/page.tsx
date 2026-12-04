@@ -4,6 +4,7 @@ import { EmptyState, Footnote, LargeTitle, Screen, Section } from '@/components/
 import { Row, RowIcon } from '@/components/ui/row'
 import { MonthSummary, Stat } from '@/components/ui/stat'
 import { payoutMonth } from '@/lib/payouts/month'
+import { getPayoutPercent } from '@/lib/settings/queries'
 import { monthlyPayouts } from '@/lib/payouts/queries'
 import { formatServicePrice } from '@/lib/services/catalog'
 import {
@@ -17,7 +18,10 @@ import { payoutWords, plural } from '@/lib/workspace/plural'
 
 export default async function PayoutsPage({ searchParams }: PageProps<'/payouts'>) {
   const month = payoutMonth((await searchParams).month)
-  const { payouts, summary } = await monthlyPayouts(month)
+  const [{ payouts, summary }, payoutPercent] = await Promise.all([
+    monthlyPayouts(month),
+    getPayoutPercent(),
+  ])
   const today = workspaceDate().iso
   const overpaid = summary.overpaid > BigInt(0)
 
@@ -53,7 +57,8 @@ export default async function PayoutsPage({ searchParams }: PageProps<'/payouts'
         <Row compact title="Чаевые" value={formatServicePrice(summary.tips)} />
       </Stat>
       <Footnote>
-        Начисление — 40% стоимости услуг за месяц. Чаевые учитываются отдельно.
+        Начисление — процент мастера от стоимости услуг каждого посещения. Для новых посещений
+        сейчас {payoutPercent}%, процент меняется в «Ещё». Чаевые учитываются отдельно.
       </Footnote>
 
       {payouts.length > 0 ? (

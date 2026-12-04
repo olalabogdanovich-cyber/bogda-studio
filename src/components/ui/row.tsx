@@ -105,8 +105,11 @@ export function RowIcon({ children }: { children: ReactNode }) {
   return <span className="ds-row-icon">{children}</span>
 }
 
-/** Аватар клиентки с инициалами. Без имени — пунктирный кружок разового визита. */
-export function Avatar({ name }: { name: string | null }) {
+/**
+ * Аватар клиентки с инициалами. own — «моя клиентка», золотистый цвет.
+ * Без имени — пунктирный кружок разового визита.
+ */
+export function Avatar({ name, own }: { name: string | null; own?: boolean }) {
   if (!name) {
     return (
       <span className="ds-avatar" data-empty="" aria-hidden="true">
@@ -121,7 +124,7 @@ export function Avatar({ name }: { name: string | null }) {
     .map((part) => part[0]?.toLocaleUpperCase('ru'))
     .join('')
   return (
-    <span className="ds-avatar" aria-hidden="true">
+    <span className="ds-avatar" data-tone={own ? 'own' : undefined} aria-hidden="true">
       {initials}
     </span>
   )

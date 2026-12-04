@@ -1,0 +1,1 @@
+ALTER TABLE "clients" ADD COLUMN "is_own" boolean DEFAULT false NOT NULL;

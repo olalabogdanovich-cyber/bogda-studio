@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, lt, sum } from 'drizzle-orm'
+import { and, desc, eq, gte, lt, sql, sum } from 'drizzle-orm'
 import { db } from '@/db'
 import { employerPayouts, visits } from '@/db/schema'
 import { requireSession } from '@/lib/auth/require-session'
@@ -18,7 +18,9 @@ export async function monthlyPayouts(month: string) {
       .orderBy(desc(employerPayouts.receivedDate), desc(employerPayouts.id)),
     db
       .select({
-        services: sum(visits.totalInGrosze),
+        weighted: sql<
+          string | null
+        >`sum(${visits.totalInGrosze}::bigint * ${visits.payoutPercent})`,
         tips: sum(visits.tipsInGrosze),
       })
       .from(visits)
@@ -30,7 +32,7 @@ export async function monthlyPayouts(month: string) {
   return {
     payouts,
     summary: payoutSummary(
-      BigInt(visitTotals.services ?? 0),
+      BigInt(visitTotals.weighted ?? 0),
       BigInt(visitTotals.tips ?? 0),
       paid,
     ),

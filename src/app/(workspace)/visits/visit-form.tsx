@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { ActivityForm } from '@/components/activity'
+import { ClientRow, lastVisitLabel } from '@/components/client-row'
 import { Button } from '@/components/ui/button'
 import { Segmented, Stepper } from '@/components/ui/controls'
 import { DateField } from '@/components/ui/date-field'
@@ -19,7 +20,10 @@ import {
   serviceCategories,
   type ServiceCategory,
 } from '@/lib/services/catalog'
+import { parsePayoutPercent, visitAccrual } from '@/lib/payouts/percent'
 import { createVisit, updateVisit, type VisitErrors } from '@/lib/visits/actions'
+import type { LastServices } from '@/lib/visits/queries'
+import { rowDayLabel, workspaceDate } from '@/lib/workspace/date'
 
 type CatalogService = {
   id: string
@@ -41,6 +45,7 @@ type EditValues = {
   items: SavedItem[]
   totalInGrosze: number
   tipsInGrosze: number
+  payoutPercent: number
 }
 type ClientMode = 'existing' | 'new' | 'one-off'
 
@@ -56,6 +61,7 @@ const decimalFormat = new Intl.NumberFormat('ru-RU', {
   maximumFractionDigits: 2,
 })
 const toDecimal = (grosze: number) => decimalFormat.format(grosze / 100)
+const clientPage = 8
 
 export function VisitForm({
   id,
@@ -63,12 +69,18 @@ export function VisitForm({
   clients,
   catalog,
   edit,
+  lastServices,
+  defaultPercent,
 }: {
   id: string
   initialDate: string
   clients: ClientOption[]
   catalog: CatalogService[]
   edit?: EditValues
+  /** Услуги прошлого посещения каждой клиентки — только для нового посещения. */
+  lastServices?: LastServices
+  /** Процент мастера по умолчанию для нового посещения. */
+  defaultPercent?: number
 }) {
   const router = useRouter()
   const picker = useRef<HTMLDialogElement>(null)
@@ -77,6 +89,9 @@ export function VisitForm({
   )
   const [client, setClient] = useState<ClientOption | null>(edit?.client ?? null)
   const [query, setQuery] = useState('')
+  const [browsing, setBrowsing] = useState(false)
+  const [clientLimit, setClientLimit] = useState(clientPage)
+  const [prefilled, setPrefilled] = useState(false)
   const [clientName, setClientName] = useState('')
   const [items, setItems] = useState<VisitItem[]>(
     () =>
@@ -97,6 +112,7 @@ export function VisitForm({
       ? toDecimal(edit.totalInGrosze)
       : undefined
   })
+  const [percent, setPercent] = useState(String(edit?.payoutPercent ?? defaultPercent ?? 40))
   const [tips, setTips] = useState(edit?.tipsInGrosze ? toDecimal(edit.tipsInGrosze) : '')
   const [errors, setErrors] = useState<VisitErrors>({})
   const [saved, setSaved] = useState(false)
@@ -111,7 +127,10 @@ export function VisitForm({
   const subtotal = items.reduce((total, item) => total + priceOf(item) * item.quantity, 0)
   const totalValue = override === undefined ? subtotal : parseServicePrice(override)
   const tipsValue = tips.trim() ? parseServicePrice(tips) : 0
-  const matches = query.trim() ? matchingClients(clients, query).slice(0, 6) : []
+  const percentValue = parsePayoutPercent(percent)
+  const today = workspaceDate().iso
+  const found = query.trim() ? matchingClients(clients, query) : clients
+  const visibleClients = found.slice(0, clientLimit)
 
   // После ответа сервера экран прокручивается к первой карточке с ошибкой.
   useEffect(() => {
@@ -130,7 +149,32 @@ export function VisitForm({
     })
   }
 
+  function chooseClient(option: ClientOption) {
+    setClient(option)
+    setQuery('')
+    setBrowsing(false)
+    setClientLimit(clientPage)
+    clearError('client')
+    // Подставляем услуги прошлого посещения, если мастер ещё не выбирала их сама.
+    if (!edit && (items.length === 0 || prefilled)) {
+      const previous = (lastServices?.[option.id] ?? []).filter(({ serviceId }) =>
+        byId.has(serviceId),
+      )
+      setItems(
+        previous.map(({ serviceId, quantity }) => ({
+          key: nextRow.current++,
+          serviceId,
+          quantity,
+        })),
+      )
+      setOverride(undefined)
+      setPrefilled(previous.length > 0)
+      if (previous.length) clearError('services')
+    }
+  }
+
   function addService(serviceId: string) {
+    setPrefilled(false)
     setItems((current) =>
       current.some((item) => item.serviceId === serviceId)
         ? current.map((item) =>
@@ -145,6 +189,7 @@ export function VisitForm({
   }
 
   function setQuantity(key: number, quantity: number) {
+    setPrefilled(false)
     setItems((current) =>
       current.map((item) => (item.key === key ? { ...item, quantity } : item)),
     )
@@ -222,9 +267,9 @@ export function VisitForm({
           <div className="ds-divider">
             {client ? (
               <Row
-                leading={<Avatar name={client.name} />}
+                leading={<Avatar name={client.name} own={client.isOwn} />}
                 title={client.name}
-                subtitle="Выбрана"
+                subtitle={lastVisitLabel(client.lastVisit, today)}
                 selected
                 value={
                   <span className="ds-link" role="presentation">
@@ -247,20 +292,38 @@ export function VisitForm({
                   autoComplete="off"
                   value={query}
                   aria-describedby={errors.client ? 'visit-client-error' : undefined}
-                  onChange={(event) => setQuery(event.target.value)}
+                  aria-expanded={browsing || Boolean(query.trim())}
+                  onFocus={() => setBrowsing(true)}
+                  onChange={(event) => {
+                    setQuery(event.target.value)
+                    setBrowsing(true)
+                    setClientLimit(clientPage)
+                  }}
                 />
-                {matches.map((option) => (
+                {(browsing || query.trim()) &&
+                  visibleClients.map((option) => (
+                    <ClientRow
+                      key={option.id}
+                      client={option}
+                      today={today}
+                      onClick={() => chooseClient(option)}
+                    />
+                  ))}
+                {(browsing || query.trim()) && found.length > clientLimit && (
                   <Row
-                    key={option.id}
-                    leading={<Avatar name={option.name} />}
-                    title={option.name}
-                    onClick={() => {
-                      setClient(option)
-                      clearError('client')
-                    }}
+                    tone="accent"
+                    title={`Показать ещё ${Math.min(clientPage, found.length - clientLimit)} из ${found.length - clientLimit}`}
+                    onClick={() => setClientLimit((limit) => limit + clientPage)}
                   />
-                ))}
-                {query.trim() && matches.length === 0 && (
+                )}
+                {browsing && !query.trim() && clients.length === 0 && (
+                  <div className="ds-card-body">
+                    <p className="ds-subhead">
+                      Карточек пока нет. Выберите «Новая» или «Разовый визит».
+                    </p>
+                  </div>
+                )}
+                {query.trim() && found.length === 0 && (
                   <Row
                     tone="accent"
                     title={
@@ -310,7 +373,18 @@ export function VisitForm({
         title="Услуги"
         aside={items.length > 0 ? formatServicePrice(subtotal) : undefined}
         invalid={Boolean(errors.services)}
-        footer={<FieldError>{errors.services}</FieldError>}
+        footer={
+          <>
+            {prefilled && client?.lastVisit && (
+              <Hint>
+                Как в прошлый раз (
+                {rowDayLabel(client.lastVisit, today).toLocaleLowerCase('ru')}). Проверьте перед
+                сохранением.
+              </Hint>
+            )}
+            <FieldError>{errors.services}</FieldError>
+          </>
+        }
       >
         {items.map((item) => {
           const name = nameOf(item)
@@ -338,9 +412,10 @@ export function VisitForm({
                 label={name}
                 value={item.quantity}
                 onChange={(quantity) => setQuantity(item.key, quantity)}
-                onRemove={() =>
+                onRemove={() => {
+                  setPrefilled(false)
                   setItems((current) => current.filter((entry) => entry.key !== item.key))
-                }
+                }}
               />
             </div>
           )
@@ -421,6 +496,43 @@ export function VisitForm({
             totalValue === null || tipsValue === null
               ? '—'
               : formatServicePrice(totalValue + tipsValue)
+          }
+        />
+      </Section>
+
+      <Section
+        title="Начисление мастеру"
+        invalid={Boolean(errors.percent)}
+        footer={
+          <>
+            <Hint>Для услуг вне кассы поставьте 100%.</Hint>
+            <FieldError id="visit-percent-error">{errors.percent}</FieldError>
+          </>
+        }
+      >
+        <InlineField
+          id="visit-percent"
+          name="payoutPercent"
+          label="Процент мастера"
+          suffix="%"
+          inputMode="numeric"
+          maxLength={3}
+          value={percent}
+          aria-invalid={Boolean(errors.percent)}
+          aria-describedby={errors.percent ? 'visit-percent-error' : undefined}
+          onChange={(event) => {
+            setPercent(event.target.value)
+            clearError('percent')
+          }}
+        />
+        <Row
+          compact
+          emphasis
+          title="Начисление"
+          value={
+            totalValue === null || percentValue === null
+              ? '—'
+              : formatServicePrice(visitAccrual(totalValue, percentValue))
           }
         />
       </Section>

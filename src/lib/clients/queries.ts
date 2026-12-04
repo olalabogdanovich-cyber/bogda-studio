@@ -1,14 +1,24 @@
-import { asc, eq } from 'drizzle-orm'
+import { asc, eq, max } from 'drizzle-orm'
 import { db } from '@/db'
-import { clients } from '@/db/schema'
+import { clients, visits } from '@/db/schema'
 import { requireSession } from '@/lib/auth/require-session'
 import { isRecordId } from '@/lib/workspace/id'
 
+/** Клиентки по алфавиту с датой последнего посещения. */
 export async function listClients() {
   await requireSession()
+  // JOIN, а не подзапрос: в выборке из одной таблицы Drizzle не квалифицирует колонки,
+  // и clients.id внутри подзапроса читался бы как visits.id.
   return db
-    .select({ id: clients.id, name: clients.name })
+    .select({
+      id: clients.id,
+      name: clients.name,
+      isOwn: clients.isOwn,
+      lastVisit: max(visits.date),
+    })
     .from(clients)
+    .leftJoin(visits, eq(visits.clientId, clients.id))
+    .groupBy(clients.id)
     .orderBy(asc(clients.name), asc(clients.id))
 }
 

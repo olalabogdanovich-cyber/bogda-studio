@@ -1,11 +1,12 @@
 'use server'
 
-import { and, eq, inArray, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { getDb } from '@/db'
 import { clients, services, visits, visitServices } from '@/db/schema'
 import { requireSession } from '@/lib/auth/require-session'
 import { readClientFields } from '@/lib/clients/fields'
+import { parsePayoutPercent } from '@/lib/payouts/percent'
 import { maxPriceInGrosze, parseServicePrice } from '@/lib/services/catalog'
 import { parseVisitDate } from '@/lib/workspace/date'
 import { isRecordId } from '@/lib/workspace/id'
@@ -19,6 +20,7 @@ export type VisitErrors = Partial<
     | 'services'
     | 'total'
     | 'tips'
+    | 'percent'
     | 'form'
     | 'conflict',
     string
@@ -43,6 +45,7 @@ type VisitDraft =
         date: string
         totalInGrosze: number
         tipsInGrosze: number
+        payoutPercent: number
       }
       lines: SavedLine[]
       newClient: (typeof clients.$inferInsert & { id: string }) | null
@@ -132,11 +135,15 @@ async function prepareVisit(
     errors.total = 'Введите стоимость от 0 zł, до двух знаков после запятой.'
   if (tipsInGrosze == null)
     errors.tips = 'Введите чаевые от 0 zł, до двух знаков после запятой.'
+  const payoutPercent = parsePayoutPercent(data.get('payoutPercent'))
+  if (payoutPercent === null)
+    errors.percent = 'Введите процент мастера — целое число от 0 до 100.'
   if (
     Object.values(errors).some(Boolean) ||
     !date ||
     override === null ||
     tipsInGrosze == null ||
+    payoutPercent === null ||
     !serviceIds.every(isRecordId)
   ) {
     return { errors }
@@ -154,7 +161,11 @@ async function prepareVisit(
       }
   }
 
-  const catalog = await db.select().from(services).where(inArray(services.id, serviceIds))
+  // Новые строки принимают только услуги из каталога, сохранённые строки — свой снимок.
+  const catalog = await db
+    .select()
+    .from(services)
+    .where(and(inArray(services.id, serviceIds), isNull(services.archivedAt)))
   const byId = new Map(catalog.map((service) => [service.id, service]))
   const lines: SavedLine[] = []
   let subtotal = 0
@@ -190,7 +201,14 @@ async function prepareVisit(
     return { errors: { total: 'Стоимость превышает допустимую сумму.' } }
 
   return {
-    visit: { id, clientId, date: date.toISOString().slice(0, 10), totalInGrosze, tipsInGrosze },
+    visit: {
+      id,
+      clientId,
+      date: date.toISOString().slice(0, 10),
+      totalInGrosze,
+      tipsInGrosze,
+      payoutPercent,
+    },
     lines,
     newClient,
   }
@@ -307,6 +325,7 @@ export async function updateVisit(
             date = ${visit.date}::date,
             total_in_grosze = ${visit.totalInGrosze},
             tips_in_grosze = ${visit.tipsInGrosze},
+            payout_percent = ${visit.payoutPercent},
             revision = revision + 1
         where id = (select id from eligible) and revision = ${revision}
         returning id

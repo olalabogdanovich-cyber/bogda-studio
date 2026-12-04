@@ -3,16 +3,28 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { ActivityForm } from '@/components/activity'
+import { Segmented } from '@/components/ui/controls'
 import { FieldError, FormMessage, TextArea, TextField } from '@/components/ui/form'
 import { BottomAction, Section } from '@/components/ui/layout'
 import { SubmitButton } from '@/components/ui/submit-button'
-import { createClient, type ClientErrors } from '@/lib/clients/actions'
+import { createClient, updateClient, type ClientErrors } from '@/lib/clients/actions'
 import { maxClientNameLength, maxClientNoteLength } from '@/lib/clients/fields'
 
-export function ClientForm() {
+const owners = [
+  ['salon', 'Клиентка салона'],
+  ['own', 'Моя клиентка'],
+] as const
+
+/** Новая карточка или исправление существующей (edit). */
+export function ClientForm({
+  edit,
+}: {
+  edit?: { id: string; name: string; note: string | null; isOwn: boolean }
+}) {
   const router = useRouter()
-  const [name, setName] = useState('')
-  const [note, setNote] = useState('')
+  const [name, setName] = useState(edit?.name ?? '')
+  const [note, setNote] = useState(edit?.note ?? '')
+  const [owner, setOwner] = useState<'salon' | 'own'>(edit?.isOwn ? 'own' : 'salon')
   const [errors, setErrors] = useState<ClientErrors>({})
   const [saved, setSaved] = useState(false)
 
@@ -23,7 +35,7 @@ export function ClientForm() {
       action={async (data) => {
         if (saved) return false
         try {
-          const result = await createClient(data)
+          const result = edit ? await updateClient(edit.id, data) : await createClient(data)
           if (result.errors) {
             setErrors(result.errors)
             return false
@@ -54,6 +66,11 @@ export function ClientForm() {
         />
       </Section>
 
+      <Section title="Чья клиентка">
+        <input type="hidden" name="clientOwner" value={owner} />
+        <Segmented label="Чья клиентка" value={owner} options={owners} onChange={setOwner} />
+      </Section>
+
       <Section
         title="Заметка"
         invalid={Boolean(errors.clientNote)}
@@ -75,7 +92,9 @@ export function ClientForm() {
       <FormMessage>{errors.form}</FormMessage>
 
       <BottomAction standalone>
-        <SubmitButton disabled={saved}>Сохранить карточку</SubmitButton>
+        <SubmitButton disabled={saved}>
+          {edit ? 'Сохранить изменения' : 'Сохранить карточку'}
+        </SubmitButton>
       </BottomAction>
     </ActivityForm>
   )

@@ -1,6 +1,7 @@
 // Имена столбцов в Postgres используют snake_case. Ключи OAuth сохраняют имена Auth.js.
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   check,
   date,
   index,
@@ -14,6 +15,7 @@ import {
 } from 'drizzle-orm/pg-core'
 import type { AdapterAccountType } from 'next-auth/adapters'
 import { maxClientNameLength, maxClientNoteLength } from '../lib/clients/fields'
+import { defaultPayoutPercent } from '../lib/payouts/percent'
 import { maxServiceNameLength, type ServiceCategory } from '../lib/services/catalog'
 
 export const authUsers = pgTable('auth_user', {
@@ -70,6 +72,8 @@ export const services = pgTable(
     name: varchar('name', { length: maxServiceNameLength }).notNull(),
     category: text('category').$type<ServiceCategory>().notNull(),
     priceInGrosze: integer('price_in_grosze').notNull(),
+    // Услуга, убранная из каталога. Строки посещений хранят снимок названия и цены.
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
   },
   (table) => [
     check('services_name_not_blank', sql`length(btrim(${table.name})) > 0`),
@@ -87,6 +91,8 @@ export const clients = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     name: varchar('name', { length: maxClientNameLength }).notNull(),
     note: varchar('note', { length: maxClientNoteLength }),
+    // «Моя клиентка» (true) или «Клиентка салона» (false). Только пометка для мастера.
+    isOwn: boolean('is_own').notNull().default(false),
   },
   (table) => [check('clients_name_not_blank', sql`length(btrim(${table.name})) > 0`)],
 )
@@ -101,12 +107,15 @@ export const visits = pgTable(
     totalInGrosze: integer('total_in_grosze').notNull(),
     tipsInGrosze: integer('tips_in_grosze').notNull().default(0),
     revision: integer('revision').notNull().default(0),
+    // Процент мастера на момент записи. Начисление = стоимость услуг × процент.
+    payoutPercent: integer('payout_percent').notNull().default(defaultPayoutPercent),
   },
   (table) => [
     index('visits_recent_idx').on(table.date, table.createdAt, table.id),
     index('visits_client_recent_idx').on(table.clientId, table.date, table.createdAt, table.id),
     check('visits_total_nonnegative', sql`${table.totalInGrosze} >= 0`),
     check('visits_tips_nonnegative', sql`${table.tipsInGrosze} >= 0`),
+    check('visits_payout_percent_valid', sql`${table.payoutPercent} between 0 and 100`),
   ],
 )
 
@@ -148,5 +157,18 @@ export const employerPayouts = pgTable(
     ),
     check('employer_payouts_amount_positive', sql`${table.amountInGrosze} > 0`),
     check('employer_payouts_period_first_day', sql`extract(day from ${table.periodStart}) = 1`),
+  ],
+)
+
+/** Настройки приложения: одна строка с id = 1. */
+export const settings = pgTable(
+  'settings',
+  {
+    id: integer('id').primaryKey().default(1),
+    payoutPercent: integer('payout_percent').notNull().default(defaultPayoutPercent),
+  },
+  (table) => [
+    check('settings_single_row', sql`${table.id} = 1`),
+    check('settings_payout_percent_valid', sql`${table.payoutPercent} between 0 and 100`),
   ],
 )

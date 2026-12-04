@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { LargeTitle, NavBar, Screen, Section } from '@/components/ui/layout'
 import { Avatar, Row } from '@/components/ui/row'
 import { Stat } from '@/components/ui/stat'
+import { visitAccrual } from '@/lib/payouts/percent'
 import { formatServicePrice } from '@/lib/services/catalog'
 import { getVisit } from '@/lib/visits/queries'
 import { dayMonthLabel, weekdayLabel, workspaceDate } from '@/lib/workspace/date'
@@ -51,6 +52,16 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
         />
       </Stat>
 
+      <Section title="Начисление мастеру">
+        <Row compact title="Процент мастера" value={`${visit.payoutPercent}%`} />
+        <Row
+          compact
+          emphasis
+          title="Начисление"
+          value={formatServicePrice(visitAccrual(visit.totalInGrosze, visit.payoutPercent))}
+        />
+      </Section>
+
       <Section title="Услуги">
         {visit.items.map(({ position, name, unitPriceInGrosze, quantity }) => (
           <Row
@@ -66,9 +77,9 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
         {visit.clientId && visit.clientName ? (
           <Row
             href={`/clients/${visit.clientId}`}
-            leading={<Avatar name={visit.clientName} />}
+            leading={<Avatar name={visit.clientName} own={visit.clientIsOwn} />}
             title={visit.clientName}
-            subtitle="Карточка клиентки"
+            subtitle={visit.clientIsOwn ? 'Моя клиентка' : 'Клиентка салона'}
           />
         ) : (
           <Row

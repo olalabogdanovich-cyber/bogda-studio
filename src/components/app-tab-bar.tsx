@@ -10,6 +10,7 @@ import {
   ExitIcon,
   HomeIcon,
   MoreIcon,
+  PercentIcon,
   PersonIcon,
   RefreshIcon,
   TagIcon,
@@ -37,7 +38,13 @@ const isWithin = (pathname: string, href: string) =>
   href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
 
 /** Нижнее меню разделов. «Ещё» открывает панель с остальными разделами и настройками. */
-export function AppTabBar({ version }: { version?: string }) {
+export function AppTabBar({
+  version,
+  payoutPercent,
+}: {
+  version?: string
+  payoutPercent: number
+}) {
   const pathname = usePathname()
   const more = useRef<HTMLDialogElement>(null)
   const signOut = useRef<HTMLDialogElement>(null)
@@ -87,6 +94,25 @@ export function AppTabBar({ version }: { version?: string }) {
             <Row key={href} href={href} leading={<RowIcon>{icon}</RowIcon>} title={label} />
           ))}
         </Card>
+
+        <section className="ds-section">
+          <div className="ds-section-head">
+            <h3 className="ds-section-title">Расчёт</h3>
+          </div>
+          <Card>
+            <Row
+              href="/settings"
+              leading={
+                <RowIcon>
+                  <PercentIcon />
+                </RowIcon>
+              }
+              title="Процент мастера"
+              subtitle="Для новых посещений"
+              value={`${payoutPercent}%`}
+            />
+          </Card>
+        </section>
 
         <section className="ds-section">
           <div className="ds-section-head">

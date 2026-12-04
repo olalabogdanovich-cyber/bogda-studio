@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { ChoiceList, Segmented, Stepper } from '@/components/ui/controls'
 import { DateField, MonthField } from '@/components/ui/date-field'
 import { PlusIcon } from '@/components/ui/icons'
@@ -97,6 +98,14 @@ export function InteractiveDemos() {
           onClick={() => sheet.current?.showModal()}
         />
       </Section>
+      <ConfirmAction
+        label="Необратимое действие"
+        title="Подтвердить действие?"
+        message="На витрине действие не выполняется: панель покажет, как выглядит ошибка."
+        confirmLabel="Подтвердить"
+        action={async () => ({ error: 'Это витрина, действие не выполняется.' })}
+        redirectTo="/design-preview"
+      />
       <Sheet ref={sheet} title="Выдвижная панель">
         <p className="ds-subhead">
           Закрывается тапом по фону, Escape или кнопкой. Подтверждение необратимого действия
