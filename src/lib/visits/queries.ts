@@ -1,9 +1,18 @@
-import { and, asc, desc, eq, gte, inArray, isNotNull, lt, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm'
 import { db } from '@/db'
-import { clients, services, visits, visitServices, visitTechniques } from '@/db/schema'
+import {
+  clients,
+  materials,
+  services,
+  visitMaterials,
+  visits,
+  visitServices,
+  visitTechniques,
+} from '@/db/schema'
 import { requireSession } from '@/lib/auth/require-session'
 import { shiftMonth } from '@/lib/workspace/date'
 import { isRecordId } from '@/lib/workspace/id'
+import type { CatalogMaterial, VisitMaterial } from './materials'
 import type { Technique, TechniqueCategory } from './technique'
 
 export type VisitSummary = {
@@ -97,23 +106,73 @@ export async function getVisit(id: string) {
   const items = rows.flatMap(({ item, itemCategory }) =>
     item ? [{ ...item, category: itemCategory }] : [],
   )
-  const techniqueRows = await db
-    .select()
-    .from(visitTechniques)
-    .where(eq(visitTechniques.visitId, id))
-    .orderBy(asc(visitTechniques.category))
+  const [techniqueRows, materialRows] = await Promise.all([
+    db
+      .select()
+      .from(visitTechniques)
+      .where(eq(visitTechniques.visitId, id))
+      .orderBy(asc(visitTechniques.category)),
+    db
+      .select()
+      .from(visitMaterials)
+      .where(eq(visitMaterials.visitId, id))
+      .orderBy(asc(visitMaterials.position)),
+  ])
   const techniques: Technique[] = techniqueRows.map(({ category, name, note }) => ({
     category,
     name,
     note,
   }))
+  const usedMaterials: VisitMaterial[] = materialRows.map(
+    ({ category, name, materialKey, position }) => ({
+      category,
+      name,
+      materialKey,
+      originalPosition: position,
+    }),
+  )
   return {
     ...record.visit,
     clientName: record.clientName,
     clientIsOwn: record.clientIsOwn ?? false,
     items,
     techniques,
+    materials: usedMaterials,
   }
+}
+
+export async function listMaterials(): Promise<CatalogMaterial[]> {
+  await requireSession()
+  const rows = await db
+    .select({
+      key: materials.key,
+      name: materials.name,
+      categories: materials.categories,
+      note: materials.note,
+      category: visitMaterials.category,
+      lastUsed: sql<
+        string | null
+      >`to_char(max(${visits.date} + ${visits.time}), 'YYYY-MM-DD HH24:MI:SS')`,
+    })
+    .from(materials)
+    .leftJoin(visitMaterials, eq(visitMaterials.materialKey, materials.key))
+    .leftJoin(visits, eq(visits.id, visitMaterials.visitId))
+    .where(isNull(materials.archivedAt))
+    .groupBy(
+      materials.key,
+      materials.name,
+      materials.categories,
+      materials.note,
+      visitMaterials.category,
+    )
+
+  const catalog = new Map<string, CatalogMaterial>()
+  for (const { key, name, categories, note, category, lastUsed } of rows) {
+    const material = catalog.get(key) ?? { key, name, categories, note, lastUsed: {} }
+    if (category && lastUsed) material.lastUsed[category] = lastUsed
+    catalog.set(key, material)
+  }
+  return [...catalog.values()]
 }
 
 export type LastServices = Record<

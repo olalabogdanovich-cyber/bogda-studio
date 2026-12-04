@@ -3,7 +3,15 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { getDb } from '@/db'
-import { clients, services, visits, visitServices, visitTechniques } from '@/db/schema'
+import {
+  clients,
+  materials,
+  services,
+  visitMaterials,
+  visits,
+  visitServices,
+  visitTechniques,
+} from '@/db/schema'
 import { requireSession } from '@/lib/auth/require-session'
 import { readClientFields } from '@/lib/clients/fields'
 import { parsePayoutPercent } from '@/lib/payouts/percent'
@@ -11,6 +19,8 @@ import { maxPriceInGrosze, parseServicePrice } from '@/lib/services/catalog'
 import { parseVisitDate } from '@/lib/workspace/date'
 import { parseVisitTime } from '@/lib/workspace/time'
 import { isRecordId } from '@/lib/workspace/id'
+import { coatingDefectOptions, maxCoatingNoteLength, type CoatingDefect } from './coating'
+import { readMaterialChoices } from './materials'
 import {
   isTechniqueCategory,
   maxTechniqueNameLength,
@@ -25,7 +35,9 @@ export type VisitErrors = Partial<
     | 'client'
     | 'clientName'
     | 'clientNote'
+    | 'coating'
     | 'services'
+    | 'materials'
     | 'total'
     | 'tips'
     | 'percent'
@@ -56,8 +68,11 @@ type VisitDraft =
         totalInGrosze: number
         tipsInGrosze: number
         payoutPercent: number
+        coatingDefects: CoatingDefect[]
+        coatingNote: string | null
       }
       lines: SavedLine[]
+      materialLines: (typeof visitMaterials.$inferInsert)[]
       techniques: Technique[]
       newClient: (typeof clients.$inferInsert & { id: string }) | null
     }
@@ -65,6 +80,7 @@ type VisitDraft =
 function visitSaved(id: string, ...clientIds: (string | null)[]) {
   revalidatePath('/')
   revalidatePath('/visits')
+  revalidatePath('/visits/new')
   revalidatePath(`/visits/${id}`)
   revalidatePath('/payouts')
   if (clientIds.some(Boolean)) revalidatePath('/clients')
@@ -76,7 +92,7 @@ function visitSaved(id: string, ...clientIds: (string | null)[]) {
 
 /**
  * Литерал массива Postgres для одного параметра: внутри sql`` Drizzle раскрывает JS-массив
- * в список параметров. Значения уже проверены по белому списку (типы услуг).
+ * в список параметров. Значения уже проверены по белому списку.
  */
 function textArray(values: readonly string[]) {
   return `{${values.join(',')}}`
@@ -98,6 +114,7 @@ async function prepareVisit(
   data: FormData,
   id: string,
   originalLines?: SavedLine[],
+  originalMaterials: (typeof visitMaterials.$inferSelect)[] = [],
 ): Promise<VisitDraft> {
   const db = getDb()
   const errors: VisitErrors = {}
@@ -120,6 +137,21 @@ async function prepareVisit(
     clientId = selectedClient
   } else if (mode !== 'one-off') {
     errors.client = 'Выберите клиента, создайте карточку или отметьте разовый визит.'
+  }
+
+  const selectedDefects = new Set(data.getAll('coatingDefect'))
+  const coatingDefects = coatingDefectOptions
+    .map(([defect]) => defect)
+    .filter((defect) => selectedDefects.has(defect))
+  const rawCoatingNote = data.get('coatingNote')
+  const coatingNote = typeof rawCoatingNote === 'string' ? rawCoatingNote.trim() : ''
+  if (selectedDefects.size !== coatingDefects.length) {
+    errors.coating = 'Выберите дефекты из списка.'
+  } else if (
+    (rawCoatingNote !== null && typeof rawCoatingNote !== 'string') ||
+    coatingNote.length > maxCoatingNoteLength
+  ) {
+    errors.coating = 'Введите комментарий до 2000 символов.'
   }
 
   const serviceIds = data.getAll('serviceId')
@@ -159,6 +191,14 @@ async function prepareVisit(
   const payoutPercent = parsePayoutPercent(data.get('payoutPercent'))
   if (payoutPercent === null)
     errors.percent = 'Введите процент мастера — целое число от 0 до 100.'
+  const selectedMaterials = data.has('materials')
+    ? readMaterialChoices(data.get('materials'))
+    : originalMaterials.map(({ category, position }) => ({
+        category,
+        originalPosition: position,
+        materialKey: undefined,
+      }))
+  if (!selectedMaterials) errors.materials = 'Проверьте выбранные материалы.'
   if (
     Object.values(errors).some(Boolean) ||
     !date ||
@@ -166,6 +206,7 @@ async function prepareVisit(
     override === null ||
     tipsInGrosze == null ||
     payoutPercent === null ||
+    !selectedMaterials ||
     !serviceIds.every(isRecordId)
   ) {
     return { errors }
@@ -239,6 +280,53 @@ async function prepareVisit(
     if (name || note) techniques.push({ category, name: name || null, note: note || null })
   }
 
+  const requestedKeys = [
+    ...new Set(
+      selectedMaterials.flatMap(({ materialKey }) =>
+        materialKey === undefined ? [] : [materialKey],
+      ),
+    ),
+  ]
+  const availableMaterials = requestedKeys.length
+    ? await db
+        .select({ key: materials.key, name: materials.name, categories: materials.categories })
+        .from(materials)
+        .where(and(inArray(materials.key, requestedKeys), isNull(materials.archivedAt)))
+    : []
+  const availableByKey = new Map(availableMaterials.map((material) => [material.key, material]))
+  const originalsByPosition = new Map(
+    originalMaterials.map((material) => [material.position, material]),
+  )
+  const materialLines: (typeof visitMaterials.$inferInsert)[] = []
+  const seenMaterials = new Set<string>()
+  for (const [position, choice] of selectedMaterials.entries()) {
+    const original =
+      choice.originalPosition === undefined
+        ? undefined
+        : originalsByPosition.get(choice.originalPosition)
+    const available =
+      choice.materialKey === undefined ? undefined : availableByKey.get(choice.materialKey)
+    const name =
+      original?.category === choice.category
+        ? original.name
+        : available?.categories.includes(choice.category)
+          ? available.name
+          : undefined
+    const key = original?.materialKey ?? choice.materialKey ?? null
+    const identity = JSON.stringify([choice.category, key ?? choice.originalPosition])
+    if (!name || seenMaterials.has(identity)) {
+      return { errors: { materials: 'Один из материалов недоступен. Проверьте выбор.' } }
+    }
+    seenMaterials.add(identity)
+    materialLines.push({
+      visitId: id,
+      position,
+      category: choice.category,
+      name,
+      materialKey: key,
+    })
+  }
+
   return {
     visit: {
       id,
@@ -248,8 +336,11 @@ async function prepareVisit(
       totalInGrosze,
       tipsInGrosze,
       payoutPercent,
+      coatingDefects,
+      coatingNote: coatingNote || null,
     },
     lines,
+    materialLines,
     techniques,
     newClient,
   }
@@ -284,7 +375,7 @@ export async function createVisit(data: FormData): Promise<VisitResult> {
   try {
     const draft = await prepareVisit(data, id)
     if (draft.errors) return { errors: draft.errors }
-    const { visit, lines, techniques, newClient } = draft
+    const { visit, lines, materialLines, techniques, newClient } = draft
     const insertVisit = db.insert(visits).values(visit)
     const insertLines = db.insert(visitServices).values(lines)
     const insertTechniques = techniques.length
@@ -294,12 +385,12 @@ export async function createVisit(data: FormData): Promise<VisitResult> {
             .values(techniques.map((technique) => ({ visitId: id, ...technique }))),
         ]
       : []
-
     await db.batch([
       ...(newClient ? [db.insert(clients).values(newClient)] : []),
       insertVisit,
       insertLines,
       ...insertTechniques,
+      ...(materialLines.length ? [db.insert(visitMaterials).values(materialLines)] : []),
     ] as unknown as Parameters<typeof db.batch>[0])
     return visitSaved(id, visit.clientId)
   } catch {
@@ -337,13 +428,17 @@ export async function updateVisit(
       .limit(1)
     if (!existing || existing.revision !== revision) return editConflict()
 
-    const originalLines = await db
-      .select()
-      .from(visitServices)
-      .where(eq(visitServices.visitId, id))
-    const draft = await prepareVisit(data, id, originalLines)
+    const [originalLines, originalMaterials] = await Promise.all([
+      db.select().from(visitServices).where(eq(visitServices.visitId, id)),
+      db
+        .select()
+        .from(visitMaterials)
+        .where(eq(visitMaterials.visitId, id))
+        .orderBy(visitMaterials.position),
+    ])
+    const draft = await prepareVisit(data, id, originalLines, originalMaterials)
     if (draft.errors) return { errors: draft.errors }
-    const { visit, lines, techniques, newClient } = draft
+    const { visit, lines, materialLines, techniques, newClient } = draft
     const techniqueRows = sql.join(
       techniques.map(
         (row) => sql`(${row.category}::text, ${row.name}::text, ${row.note}::text)`,
@@ -393,6 +488,8 @@ export async function updateVisit(
             total_in_grosze = ${visit.totalInGrosze},
             tips_in_grosze = ${visit.tipsInGrosze},
             payout_percent = ${visit.payoutPercent},
+            coating_defects = ${textArray(visit.coatingDefects)}::text[],
+            coating_note = ${visit.coatingNote}::text,
             revision = revision + 1
         where id = (select id from eligible) and revision = ${revision}
         returning id
@@ -413,7 +510,23 @@ export async function updateVisit(
         delete from ${visitTechniques}
         where visit_id = (select id from updated_visit)
           and not (category = any(${textArray(techniques.map((row) => row.category))}::text[]))
-      )${writtenTechniques}
+      )${writtenTechniques},
+      material_input as (
+        select position, category, name, "materialKey" as material_key
+        from jsonb_to_recordset(${JSON.stringify(materialLines)}::jsonb)
+          as item(position integer, category text, name text, "materialKey" text)
+      ),
+      removed_materials as (
+        delete from ${visitMaterials}
+        where visit_id = (select id from updated_visit) and position >= ${materialLines.length}
+      ),
+      written_materials as (
+        insert into ${visitMaterials} (visit_id, position, category, name, material_key)
+        select updated_visit.id, item.position, item.category, item.name, item.material_key
+        from material_input as item cross join updated_visit
+        on conflict (visit_id, position) do update
+        set category = excluded.category, name = excluded.name, material_key = excluded.material_key
+      )
       select id from updated_visit
     `)
     if (result.rows.length === 0) return editConflict()

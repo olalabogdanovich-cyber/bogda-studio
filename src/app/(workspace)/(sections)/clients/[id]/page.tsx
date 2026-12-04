@@ -1,14 +1,7 @@
 import { notFound } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { ClockIcon } from '@/components/ui/icons'
-import {
-  CardText,
-  EmptyState,
-  LargeTitle,
-  NavBar,
-  Screen,
-  Section,
-} from '@/components/ui/layout'
+import { EmptyState, LargeTitle, NavBar, Screen, Section } from '@/components/ui/layout'
 import { Row } from '@/components/ui/row'
 import { Stat } from '@/components/ui/stat'
 import { ConfirmAction } from '@/components/ui/confirm-action'
@@ -39,7 +32,11 @@ export default async function ClientPage({ params }: PageProps<'/clients/[id]'>)
           </Button>
         }
       />
-      <LargeTitle eyebrow={client.isOwn ? 'Мой клиент' : 'Клиент салона'} title={client.name} />
+      <LargeTitle
+        eyebrow={client.isOwn ? 'Мой клиент' : 'Клиент салона'}
+        title={client.name}
+        subtitle={client.note && <span className="ds-prose">{client.note}</span>}
+      />
 
       {visits.length > 0 && (
         <Stat
@@ -49,12 +46,6 @@ export default async function ClientPage({ params }: PageProps<'/clients/[id]'>)
         >
           <Row compact title="Чаевые" value={formatServicePrice(tipsTotal)} />
         </Stat>
-      )}
-
-      {client.note && (
-        <Section title="Заметка">
-          <CardText>{client.note}</CardText>
-        </Section>
       )}
 
       {visits.length > 0 ? (

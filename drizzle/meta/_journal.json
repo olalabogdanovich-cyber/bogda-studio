@@ -99,6 +99,34 @@
       "when": 1796408571402,
       "tag": "0013_visit_time",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796415182803,
+      "tag": "0014_previous_coating_defects",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796416583376,
+      "tag": "0015_visit_materials",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796416971740,
+      "tag": "0016_material_catalog_categories",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796417706590,
+      "tag": "0017_material_notes",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,8 @@
-import { desc, eq, sql, sum } from 'drizzle-orm'
+import { and, count, desc, eq, gte, lte, sql, sum } from 'drizzle-orm'
 import { db } from '@/db'
 import { employerPayouts, visits } from '@/db/schema'
 import { requireSession } from '@/lib/auth/require-session'
+import { workspaceDate } from '@/lib/workspace/date'
 import { isRecordId } from '@/lib/workspace/id'
 import {
   accruedFromWeighted,
@@ -10,23 +11,32 @@ import {
   type IncomePeriod,
   type IncomeUnit,
 } from './income'
+import type { FinanceDates } from './period'
 import { payoutSummary } from './summary'
 
+const weightedServices = sql<
+  string | null
+>`sum(${visits.totalInGrosze}::bigint * ${visits.payoutPercent})`
+
+function payoutsInPeriod({ start, end }: FinanceDates) {
+  return and(
+    start ? gte(employerPayouts.receivedDate, start) : undefined,
+    lte(employerPayouts.receivedDate, end),
+  )
+}
+
 /**
- * Долг работодателя на сегодня. unpaidSince — дата первого посещения, которое выплаты
+ * Долг работодателя на указанную дату. unpaidSince — дата первого посещения, которое выплаты
  * ещё не покрыли: выплаты засчитываются за посещения по порядку дат.
  */
-export async function employerDebt() {
+export async function employerDebt(end = workspaceDate().iso) {
   await requireSession()
   const [[accrual], [payments]] = await Promise.all([
+    db.select({ weighted: weightedServices }).from(visits).where(lte(visits.date, end)),
     db
-      .select({
-        weighted: sql<
-          string | null
-        >`sum(${visits.totalInGrosze}::bigint * ${visits.payoutPercent})`,
-      })
-      .from(visits),
-    db.select({ paid: sum(employerPayouts.amountInGrosze) }).from(employerPayouts),
+      .select({ paid: sum(employerPayouts.amountInGrosze) })
+      .from(employerPayouts)
+      .where(payoutsInPeriod({ end })),
   ])
   const paid = BigInt(payments.paid ?? 0)
   const summary = payoutSummary(BigInt(accrual.weighted ?? 0), paid)
@@ -43,8 +53,9 @@ export async function employerDebt() {
                 order by ${visits.date}, ${visits.time}, ${visits.createdAt}, ${visits.id}
               ) as running
             from ${visits}
+            where ${visits.date} <= ${end}::date
           ) as accrual
-          where running > ${(paid * BigInt(100)).toString()}::numeric
+          where running >= ${(paid * BigInt(100) + BigInt(50)).toString()}::numeric
           order by date
           limit 1
         `,
@@ -55,12 +66,41 @@ export async function employerDebt() {
   return { ...summary, unpaidSince: first?.date ?? null }
 }
 
-/** Все выплаты от новых к старым. */
-export async function listPayouts() {
+export async function financePeriodSummary({ start, end }: FinanceDates) {
+  await requireSession()
+  const [[earnings], [payouts]] = await Promise.all([
+    db
+      .select({
+        turnover: sum(visits.totalInGrosze),
+        weighted: weightedServices,
+        tips: sum(visits.tipsInGrosze),
+        visits: count(),
+      })
+      .from(visits)
+      .where(and(start ? gte(visits.date, start) : undefined, lte(visits.date, end))),
+    db
+      .select({ paid: sum(employerPayouts.amountInGrosze) })
+      .from(employerPayouts)
+      .where(payoutsInPeriod({ start, end })),
+  ])
+  const { accrued } = payoutSummary(BigInt(earnings.weighted ?? 0), BigInt(0))
+  const tips = BigInt(earnings.tips ?? 0)
+  return {
+    turnover: BigInt(earnings.turnover ?? 0),
+    accrued,
+    tips,
+    total: accrued + tips,
+    visits: earnings.visits,
+    paid: BigInt(payouts.paid ?? 0),
+  }
+}
+
+export async function listPayouts(period: FinanceDates) {
   await requireSession()
   return db
     .select()
     .from(employerPayouts)
+    .where(payoutsInPeriod(period))
     .orderBy(desc(employerPayouts.receivedDate), desc(employerPayouts.id))
 }
 

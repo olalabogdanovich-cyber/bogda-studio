@@ -26,14 +26,15 @@ import { signOutAction } from '@/lib/auth-actions'
 
 const tabs = [
   { href: '/', label: 'Главная', icon: <HomeIcon size={26} /> },
-  { href: '/visits', label: 'История', icon: <ClockIcon size={26} /> },
   { href: '/clients', label: 'Клиенты', icon: <PersonIcon size={26} /> },
+  { href: '/visits', label: 'Посещения', icon: <ClockIcon size={26} /> },
+  { href: '/payouts', label: 'Финансы', icon: <WalletIcon size={26} /> },
 ]
 
 const moreSections = [
   { href: '/services', label: 'Услуги и цены', icon: <TagIcon /> },
+  { href: '/materials', label: 'Материалы', icon: <TagIcon /> },
   { href: '/techniques', label: 'Технологии', icon: <SparkIcon /> },
-  { href: '/payouts', label: 'Выплаты', icon: <WalletIcon /> },
 ]
 
 const isWithin = (pathname: string, href: string) =>
@@ -50,7 +51,8 @@ export function AppTabBar({
   const pathname = usePathname()
   const more = useRef<HTMLDialogElement>(null)
   const signOut = useRef<HTMLDialogElement>(null)
-  const moreActive = moreSections.some(({ href }) => isWithin(pathname, href))
+  const moreActive =
+    isWithin(pathname, '/settings') || moreSections.some(({ href }) => isWithin(pathname, href))
 
   // Переход по ссылке из панели закрывает её.
   useEffect(() => {

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ActivityForm } from '@/components/activity'
 import { ClientRow, lastVisitLabel } from '@/components/client-row'
 import { Button } from '@/components/ui/button'
-import { ChoiceList, Segmented, Stepper } from '@/components/ui/controls'
+import { CheckList, ChoiceList, Segmented, Stepper } from '@/components/ui/controls'
 import { DateField } from '@/components/ui/date-field'
 import { ExpandableRow } from '@/components/ui/expandable-row'
 import {
@@ -38,12 +38,21 @@ import {
 import { visitAccrual } from '@/lib/payouts/percent'
 import { createVisit, updateVisit, type VisitErrors } from '@/lib/visits/actions'
 import {
+  coatingDefectOptions,
+  coatingDefectSummary,
+  coatingTitle,
+  maxCoatingNoteLength,
+  type CoatingDefect,
+} from '@/lib/visits/coating'
+import type { CatalogMaterial, VisitMaterial } from '@/lib/visits/materials'
+import {
   techniqueCategories,
   type Technique,
   type TechniqueCategory,
 } from '@/lib/visits/technique'
 import type { LastServices } from '@/lib/visits/queries'
 import { rowDayLabel, workspaceDate } from '@/lib/workspace/date'
+import { VisitMaterialFields } from './visit-material-fields'
 
 type CatalogService = {
   id: string
@@ -69,6 +78,9 @@ type EditValues = {
   tipsInGrosze: number
   payoutPercent: number
   techniques: Technique[]
+  coatingDefects: CoatingDefect[]
+  coatingNote: string | null
+  materials: VisitMaterial[]
 }
 /** name — название технологии из списка, '' — не указано. */
 type TechniqueState = { name: string; note: string }
@@ -98,6 +110,7 @@ export function VisitForm({
   lastServices,
   defaultPercent,
   techniqueOptions,
+  materialCatalog,
 }: {
   id: string
   initialDate: string
@@ -112,6 +125,7 @@ export function VisitForm({
   defaultPercent?: number
   /** Список технологий мастера, из которого выбирают технологию посещения. */
   techniqueOptions: { category: TechniqueCategory; name: string }[]
+  materialCatalog: CatalogMaterial[]
 }) {
   const router = useRouter()
   const picker = useRef<HTMLDialogElement>(null)
@@ -141,6 +155,10 @@ export function VisitForm({
   const [clientName, setClientName] = useState('')
   const [clientOwner, setClientOwner] = useState<ClientOwner>('salon')
   const [clientNote, setClientNote] = useState('')
+  const [coatingDefects, setCoatingDefects] = useState<CoatingDefect[]>(
+    edit?.coatingDefects ?? [],
+  )
+  const [coatingNote, setCoatingNote] = useState(edit?.coatingNote ?? '')
   const [items, setItems] = useState<VisitItem[]>(
     () =>
       edit?.items.map((row, key) => ({
@@ -480,6 +498,43 @@ export function VisitForm({
       </Section>
 
       <Section
+        invalid={Boolean(errors.coating)}
+        footer={<FieldError id="visit-coating-error">{errors.coating}</FieldError>}
+      >
+        {coatingDefects.map((defect) => (
+          <input key={defect} type="hidden" name="coatingDefect" value={defect} />
+        ))}
+        <input type="hidden" name="coatingNote" value={coatingNote} />
+        <ExpandableRow
+          title={coatingTitle}
+          subtitle={coatingDefectSummary(coatingDefects) || 'Нет дефектов'}
+        >
+          <CheckList
+            label="Дефекты предыдущего покрытия"
+            options={coatingDefectOptions}
+            values={coatingDefects}
+            onChange={(values) => {
+              setCoatingDefects(values)
+              clearError('coating')
+            }}
+          />
+          <TextArea
+            id="visit-coating-note"
+            label="Комментарий"
+            value={coatingNote}
+            rows={2}
+            maxLength={maxCoatingNoteLength}
+            aria-invalid={Boolean(errors.coating)}
+            aria-describedby={errors.coating ? 'visit-coating-error' : undefined}
+            onChange={(event) => {
+              setCoatingNote(event.target.value)
+              clearError('coating')
+            }}
+          />
+        </ExpandableRow>
+      </Section>
+
+      <Section
         title="Услуги"
         aside={items.length > 0 ? formatServicePrice(subtotal) : undefined}
         invalid={Boolean(errors.services)}
@@ -591,6 +646,13 @@ export function VisitForm({
           </span>
         ))}
       </Section>
+
+      <VisitMaterialFields
+        initialMaterials={edit?.materials}
+        catalog={materialCatalog}
+        error={errors.materials}
+        onChange={() => clearError('materials')}
+      />
 
       <Section
         title="Оплата"

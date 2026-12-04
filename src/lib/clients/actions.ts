@@ -25,6 +25,7 @@ export async function createClient(
   }
 
   revalidatePath('/clients')
+  revalidatePath('/')
   return { id }
 }
 

@@ -1,8 +1,14 @@
-import { asc, eq, max } from 'drizzle-orm'
+import { asc, count, eq, max } from 'drizzle-orm'
 import { db } from '@/db'
 import { clients, visits } from '@/db/schema'
 import { requireSession } from '@/lib/auth/require-session'
 import { isRecordId } from '@/lib/workspace/id'
+
+export async function countClients() {
+  await requireSession()
+  const [result] = await db.select({ total: count() }).from(clients)
+  return result.total
+}
 
 /** Клиенты по алфавиту с датой последнего посещения. */
 export async function listClients() {

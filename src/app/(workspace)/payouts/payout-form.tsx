@@ -13,6 +13,7 @@ import { parseServicePrice } from '@/lib/services/catalog'
 type PayoutFormProps = {
   id: string
   initialDate: string
+  back: string
   existing?: { amountInGrosze: number; note: string | null }
 }
 
@@ -22,7 +23,7 @@ const decimalFormat = new Intl.NumberFormat('ru-RU', {
   maximumFractionDigits: 2,
 })
 
-export function PayoutForm({ id, initialDate, existing }: PayoutFormProps) {
+export function PayoutForm({ id, initialDate, back, existing }: PayoutFormProps) {
   const router = useRouter()
   const [amount, setAmount] = useState(
     existing ? decimalFormat.format(existing.amountInGrosze / 100) : '',
@@ -44,7 +45,7 @@ export function PayoutForm({ id, initialDate, existing }: PayoutFormProps) {
             return false
           }
           setSaved(true)
-          router.replace('/payouts')
+          router.replace(back)
         } catch {
           setErrors({ form: 'Не удалось сохранить выплату. Попробуйте ещё раз.' })
           return false

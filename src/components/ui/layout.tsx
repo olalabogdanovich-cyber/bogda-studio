@@ -54,12 +54,12 @@ export function NavBar({
 export function AppHeader({ action }: { action?: ReactNode }) {
   return (
     <header className="ds-header ds-app-header">
-      <h1 className="ds-app-title">
+      <div className="ds-app-title">
         <span className="ds-app-icon" aria-hidden="true">
           B
         </span>
         BOGDA
-      </h1>
+      </div>
       {action}
     </header>
   )

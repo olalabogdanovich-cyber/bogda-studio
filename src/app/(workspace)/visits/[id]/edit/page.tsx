@@ -5,7 +5,7 @@ import { listClients } from '@/lib/clients/queries'
 import { listServices } from '@/lib/services/queries'
 import { getPayoutPercent } from '@/lib/settings/queries'
 import { listTechniques } from '@/lib/techniques/queries'
-import { getVisit } from '@/lib/visits/queries'
+import { getVisit, listMaterials } from '@/lib/visits/queries'
 import { displayVisitDate } from '@/lib/workspace/date'
 import { shortTime } from '@/lib/workspace/time'
 import { VisitForm } from '../../visit-form'
@@ -14,12 +14,14 @@ export default async function EditVisitPage({ params }: PageProps<'/visits/[id]/
   const { id } = await params
   const visit = await getVisit(id)
   if (!visit) notFound()
-  const [clients, catalog, defaultPercent, techniqueOptions] = await Promise.all([
-    listClients(),
-    listServices(),
-    getPayoutPercent(),
-    listTechniques(),
-  ])
+  const [clients, catalog, defaultPercent, techniqueOptions, materialCatalog] =
+    await Promise.all([
+      listClients(),
+      listServices(),
+      getPayoutPercent(),
+      listTechniques(),
+      listMaterials(),
+    ])
 
   return (
     <Screen cta={catalog === null ? 'none' : 'standalone'}>
@@ -41,6 +43,7 @@ export default async function EditVisitPage({ params }: PageProps<'/visits/[id]/
           catalog={catalog}
           defaultPercent={defaultPercent}
           techniqueOptions={techniqueOptions}
+          materialCatalog={materialCatalog}
           edit={{
             revision: visit.revision,
             client:
@@ -52,6 +55,9 @@ export default async function EditVisitPage({ params }: PageProps<'/visits/[id]/
             tipsInGrosze: visit.tipsInGrosze,
             payoutPercent: visit.payoutPercent,
             techniques: visit.techniques,
+            coatingDefects: visit.coatingDefects,
+            coatingNote: visit.coatingNote,
+            materials: visit.materials,
           }}
         />
       )}

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { BarChart } from '@/components/ui/bar-chart'
 import { Segmented } from '@/components/ui/controls'
+import { ExpandableRow } from '@/components/ui/expandable-row'
 import { Section } from '@/components/ui/layout'
 import { Row } from '@/components/ui/row'
 import { TrendNote } from '@/components/ui/stat'
@@ -90,7 +91,7 @@ export function IncomeChart({
       : 'к прошлой неделе'
 
   return (
-    <Section title="Доход">
+    <Section title="Динамика заработка">
       <Segmented label="Период графика" value={unit} options={units} onChange={setUnit} />
       <BarChart
         label={unit === 'month' ? 'Доход по месяцам' : 'Доход по неделям'}
@@ -106,8 +107,7 @@ export function IncomeChart({
         }))}
       />
       <div className="ds-divider" />
-      <Row
-        compact
+      <ExpandableRow
         title={periodTitle(period, unit)}
         value={
           <TrendNote
@@ -115,20 +115,25 @@ export function IncomeChart({
             against={against}
           />
         }
-      />
-      <Row compact emphasis title="Всего мне" value={formatServicePrice(total(period))} />
-      <Row compact title="Моя часть за услуги" value={formatServicePrice(period.accrued)} />
-      <Row compact title="Чаевые" value={formatServicePrice(period.tips)} />
-      <Row compact title="Посещений · услуг" value={`${period.visits} · ${period.services}`} />
-      <Row
-        compact
-        title="Средний чек"
-        value={
-          period.visits
-            ? formatServicePrice(Math.round(period.servicesTotal / period.visits))
-            : '—'
-        }
-      />
+      >
+        <Row compact emphasis title="Всего мне" value={formatServicePrice(total(period))} />
+        <Row compact title="Моя часть за услуги" value={formatServicePrice(period.accrued)} />
+        <Row compact title="Чаевые" value={formatServicePrice(period.tips)} />
+        <Row
+          compact
+          title="Посещений · услуг"
+          value={`${period.visits} · ${period.services}`}
+        />
+        <Row
+          compact
+          title="Средний чек"
+          value={
+            period.visits
+              ? formatServicePrice(Math.round(period.servicesTotal / period.visits))
+              : '—'
+          }
+        />
+      </ExpandableRow>
     </Section>
   )
 }

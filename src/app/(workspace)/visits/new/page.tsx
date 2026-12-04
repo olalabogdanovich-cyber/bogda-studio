@@ -5,20 +5,22 @@ import { listClients } from '@/lib/clients/queries'
 import { listServices } from '@/lib/services/queries'
 import { getPayoutPercent } from '@/lib/settings/queries'
 import { listTechniques } from '@/lib/techniques/queries'
-import { lastServicesByClient } from '@/lib/visits/queries'
+import { lastServicesByClient, listMaterials } from '@/lib/visits/queries'
 import { workspaceDate } from '@/lib/workspace/date'
 import { workspaceTime } from '@/lib/workspace/time'
 import { VisitForm } from '../visit-form'
 
 export default async function NewVisitPage({ searchParams }: PageProps<'/visits/new'>) {
   const { from } = await searchParams
-  const [clients, catalog, lastServices, defaultPercent, techniqueOptions] = await Promise.all([
-    listClients(),
-    listServices(),
-    lastServicesByClient(),
-    getPayoutPercent(),
-    listTechniques(),
-  ])
+  const [clients, catalog, lastServices, defaultPercent, techniqueOptions, materialCatalog] =
+    await Promise.all([
+      listClients(),
+      listServices(),
+      lastServicesByClient(),
+      getPayoutPercent(),
+      listTechniques(),
+      listMaterials(),
+    ])
 
   return (
     <Screen cta={catalog?.length ? 'standalone' : 'none'}>
@@ -42,6 +44,7 @@ export default async function NewVisitPage({ searchParams }: PageProps<'/visits/
           lastServices={lastServices}
           defaultPercent={defaultPercent}
           techniqueOptions={techniqueOptions}
+          materialCatalog={materialCatalog}
         />
       ) : (
         <EmptyState

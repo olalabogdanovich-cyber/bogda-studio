@@ -1,28 +1,37 @@
 import { auth } from '@/auth'
 import { AccountButton } from '@/components/ui/account'
 import { Button } from '@/components/ui/button'
-import { ClockIcon, PlusIcon, WalletIcon } from '@/components/ui/icons'
-import { AppHeader, BottomAction, EmptyState, Screen, Section } from '@/components/ui/layout'
-import { Row, RowIcon } from '@/components/ui/row'
+import { ClockIcon, PlusIcon } from '@/components/ui/icons'
+import {
+  AppHeader,
+  BottomAction,
+  EmptyState,
+  LargeTitle,
+  Screen,
+  Section,
+} from '@/components/ui/layout'
+import { Row } from '@/components/ui/row'
 import { SectionLink, Stat } from '@/components/ui/stat'
 import { VisitRow } from '@/components/visit-row'
 import { signOutAction } from '@/lib/auth-actions'
-import { employerDebt } from '@/lib/payouts/queries'
+import { countClients } from '@/lib/clients/queries'
+import { financePeriod } from '@/lib/payouts/period'
+import { employerDebt, financePeriodSummary } from '@/lib/payouts/queries'
 import { formatServicePrice } from '@/lib/services/catalog'
 import { listVisits } from '@/lib/visits/queries'
-import { dayMonthLabel, workspaceDate } from '@/lib/workspace/date'
+import { dayLabel, dayMonthLabel, workspaceDate } from '@/lib/workspace/date'
 
 export default async function Home() {
   const today = workspaceDate().iso
-  const [todays, latest, debt, session] = await Promise.all([
-    listVisits({ date: today }),
+  const [month, latest, clientCount, debt, session] = await Promise.all([
+    financePeriodSummary(financePeriod({}, today)),
     listVisits({ limit: 3 }),
-    employerDebt(),
+    countClients(),
+    employerDebt(today),
     auth(),
   ])
   const user = session?.user
-  const servicesTotal = todays.reduce((sum, visit) => sum + visit.totalInGrosze, 0)
-  const tipsTotal = todays.reduce((sum, visit) => sum + visit.tipsInGrosze, 0)
+  const overpaid = debt.overpaid > BigInt(0)
 
   return (
     <Screen cta="tabbar">
@@ -39,9 +48,10 @@ export default async function Home() {
         }
       />
 
-      <Stat label="Стоимость услуг сегодня" value={formatServicePrice(servicesTotal)}>
-        <Row compact title="Посещений" value={String(todays.length)} />
-        <Row compact title="Чаевые" value={formatServicePrice(tipsTotal)} />
+      <LargeTitle title={dayLabel(today, today)} />
+
+      <Stat label="Заработок от услуг за месяц" value={formatServicePrice(month.accrued)}>
+        <Row compact title="Чаевые за месяц" value={formatServicePrice(month.tips)} />
       </Stat>
 
       {latest.length > 0 ? (
@@ -61,24 +71,27 @@ export default async function Home() {
         />
       )}
 
-      <Section title="Выплаты">
+      <Section title="Клиенты и посещения">
+        <Row compact title="Клиентов в базе" value={String(clientCount)} />
+        <Row compact title="Посещений за месяц" value={String(month.visits)} />
+      </Section>
+
+      <Section title="Финансы">
+        <Row
+          href="/payouts/history"
+          title="Выплаты за месяц"
+          value={formatServicePrice(month.paid)}
+        />
         <Row
           href="/payouts"
-          leading={
-            <RowIcon>
-              <WalletIcon />
-            </RowIcon>
-          }
           stacked
-          title={debt.overpaid > BigInt(0) ? 'Переплата' : 'Долг'}
+          title={overpaid ? 'Переплата' : 'Задолженность работодателя'}
           subtitle={
             debt.unpaidSince
               ? `Не оплачено с ${dayMonthLabel(debt.unpaidSince, today)}`
               : 'Долг закрыт'
           }
-          value={formatServicePrice(
-            debt.overpaid > BigInt(0) ? debt.overpaid : debt.outstanding,
-          )}
+          value={formatServicePrice(overpaid ? debt.overpaid : debt.outstanding)}
         />
       </Section>
 

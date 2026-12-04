@@ -6,6 +6,8 @@ import { Avatar, Row } from '@/components/ui/row'
 import { Stat } from '@/components/ui/stat'
 import { visitAccrual } from '@/lib/payouts/percent'
 import { formatServicePrice } from '@/lib/services/catalog'
+import { coatingDefectSummary, coatingTitle } from '@/lib/visits/coating'
+import { materialCategoryEntries, materialHref } from '@/lib/visits/materials'
 import { getVisit } from '@/lib/visits/queries'
 import { techniqueCategoryLabel } from '@/lib/visits/technique'
 import { dayMonthLabel, weekdayLabel, workspaceDate } from '@/lib/workspace/date'
@@ -17,6 +19,7 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
   const visit = await getVisit(id)
   if (!visit) notFound()
 
+  const coatingDefects = coatingDefectSummary(visit.coatingDefects)
   const today = workspaceDate().iso
   const date = dayMonthLabel(visit.date, today)
   const itemsTotal = visit.items.reduce(
@@ -88,6 +91,26 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
         ))}
       </Section>
 
+      {visit.materials.length > 0 && (
+        <Section title="Материалы">
+          {materialCategoryEntries.map(([category, label]) => {
+            const entries = visit.materials.filter((material) => material.category === category)
+            return entries.length > 0 ? (
+              <Fragment key={category}>
+                <Row title={label} compact />
+                {entries.map(({ name, materialKey, originalPosition }) => (
+                  <Row
+                    key={originalPosition}
+                    title={<span className="block ds-prose">{name}</span>}
+                    href={materialKey ? materialHref(materialKey, visit.id) : undefined}
+                  />
+                ))}
+              </Fragment>
+            ) : null
+          })}
+        </Section>
+      )}
+
       <Section title="Клиент">
         {visit.clientId && visit.clientName ? (
           <Row
@@ -104,6 +127,17 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
           />
         )}
       </Section>
+
+      {(coatingDefects || visit.coatingNote) && (
+        <Section title={coatingTitle}>
+          {coatingDefects && <Row title={coatingDefects} />}
+          {visit.coatingNote && (
+            <div className={coatingDefects ? 'ds-divider' : undefined}>
+              <CardText>{visit.coatingNote}</CardText>
+            </div>
+          )}
+        </Section>
+      )}
 
       <DeleteVisitForm
         key={`${visit.id}-${visit.revision}`}

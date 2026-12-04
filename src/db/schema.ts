@@ -11,6 +11,7 @@ import {
   text,
   time,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core'
@@ -18,6 +19,8 @@ import type { AdapterAccountType } from 'next-auth/adapters'
 import { maxClientNameLength, maxClientNoteLength } from '../lib/clients/fields'
 import { defaultPayoutPercent } from '../lib/payouts/percent'
 import { maxServiceNameLength, type ServiceCategory } from '../lib/services/catalog'
+import type { CoatingDefect } from '../lib/visits/coating'
+import { maxMaterialNameLength, type MaterialCategory } from '../lib/visits/materials'
 import {
   maxTechniqueNameLength,
   maxWorkNoteLength,
@@ -117,6 +120,12 @@ export const visits = pgTable(
     revision: integer('revision').notNull().default(0),
     // Процент мастера на момент записи. Начисление = стоимость услуг × процент.
     payoutPercent: integer('payout_percent').notNull().default(defaultPayoutPercent),
+    coatingDefects: text('coating_defects')
+      .array()
+      .$type<CoatingDefect[]>()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    coatingNote: text('coating_note'),
   },
   (table) => [
     index('visits_recent_idx').on(table.date, table.time, table.createdAt, table.id),
@@ -130,6 +139,40 @@ export const visits = pgTable(
     check('visits_total_nonnegative', sql`${table.totalInGrosze} >= 0`),
     check('visits_tips_nonnegative', sql`${table.tipsInGrosze} >= 0`),
     check('visits_payout_percent_valid', sql`${table.payoutPercent} between 0 and 100`),
+  ],
+)
+
+export const materials = pgTable(
+  'materials',
+  {
+    key: text('key').primaryKey(),
+    name: varchar('name', { length: maxMaterialNameLength }).notNull(),
+    normalizedName: text('normalized_name').notNull(),
+    note: text('note'),
+    categories: text('categories').array().$type<MaterialCategory[]>().notNull(),
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex('materials_active_name_idx')
+      .on(table.normalizedName)
+      .where(sql`${table.archivedAt} is null`),
+  ],
+)
+
+export const visitMaterials = pgTable(
+  'visit_materials',
+  {
+    visitId: uuid('visit_id')
+      .notNull()
+      .references(() => visits.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    category: text('category').$type<MaterialCategory>().notNull(),
+    materialKey: text('material_key').references(() => materials.key),
+    name: varchar('name', { length: maxMaterialNameLength }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.visitId, table.position] }),
+    index('visit_materials_catalog_idx').on(table.materialKey),
   ],
 )
 

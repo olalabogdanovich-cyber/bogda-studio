@@ -1,20 +1,22 @@
 import { IconButton } from '@/components/ui/button'
-import { NoteIcon, PlusIcon, WalletIcon } from '@/components/ui/icons'
-import { EmptyState, Footnote, LargeTitle, Screen, Section } from '@/components/ui/layout'
-import { Row, RowIcon } from '@/components/ui/row'
+import { PlusIcon } from '@/components/ui/icons'
+import { LargeTitle, Screen, Section } from '@/components/ui/layout'
+import { Hint } from '@/components/ui/form'
+import { Row } from '@/components/ui/row'
 import { Stat } from '@/components/ui/stat'
-import { employerDebt, incomeByPeriod, listPayouts } from '@/lib/payouts/queries'
+import { financeHref, financePeriod, financePeriodTitle } from '@/lib/payouts/period'
+import { employerDebt, financePeriodSummary, incomeByPeriod } from '@/lib/payouts/queries'
 import { formatServicePrice } from '@/lib/services/catalog'
-import { getPayoutPercent } from '@/lib/settings/queries'
-import { dayLabel, dayMonthLabel, rowDayLabel, workspaceDate } from '@/lib/workspace/date'
+import { dayMonthLabel, displayVisitDate, workspaceDate } from '@/lib/workspace/date'
+import { FinancePeriodPicker } from './finance-period-picker'
 import { IncomeChart } from './income-chart'
 
-export default async function PayoutsPage() {
+export default async function PayoutsPage({ searchParams }: PageProps<'/payouts'>) {
   const today = workspaceDate().iso
-  const [debt, payouts, payoutPercent, weeks, months] = await Promise.all([
-    employerDebt(),
-    listPayouts(),
-    getPayoutPercent(),
+  const period = financePeriod(await searchParams, today)
+  const [debt, summary, weeks, months] = await Promise.all([
+    employerDebt(period.end),
+    financePeriodSummary(period),
     incomeByPeriod('week', today),
     incomeByPeriod('month', today),
   ])
@@ -23,56 +25,46 @@ export default async function PayoutsPage() {
   return (
     <Screen>
       <LargeTitle
-        title="Выплаты"
+        title="Финансы"
         action={
-          <IconButton label="Добавить выплату" href="/payouts/new">
+          <IconButton label="Добавить выплату" href={financeHref(period, '/payouts/new')}>
             <PlusIcon />
           </IconButton>
         }
       />
-
+      <FinancePeriodPicker key={financeHref(period)} period={period} today={today} />
       <Stat
-        label={overpaid ? 'Переплата' : 'Долг работодателя'}
-        value={formatServicePrice(overpaid ? debt.overpaid : debt.outstanding)}
-        tone="accent"
-        note={
-          debt.unpaidSince
-            ? `Не оплачены посещения с ${dayMonthLabel(debt.unpaidSince, today)}`
-            : 'Долг закрыт'
+        label="Общий заработок"
+        value={formatServicePrice(summary.total)}
+        note={financePeriodTitle(period)}
+      />
+      <IncomeChart weeks={weeks} months={months} />
+      <Section title="Показатели за период">
+        <Row compact title="Общий оборот" value={formatServicePrice(summary.turnover)} />
+        <Row compact title="Заработок от услуг" value={formatServicePrice(summary.accrued)} />
+        <Row compact title="Чаевые" value={formatServicePrice(summary.tips)} />
+        <Row compact title="Количество посещений" value={String(summary.visits)} />
+      </Section>
+      <Section
+        title="Расчёты с работодателем"
+        footer={
+          debt.unpaidSince && (
+            <Hint>Не оплачены посещения с {dayMonthLabel(debt.unpaidSince, today)}</Hint>
+          )
         }
       >
-        <Row compact title="Моя часть за всё время" value={formatServicePrice(debt.accrued)} />
-        <Row compact title="Получено за всё время" value={formatServicePrice(debt.paid)} />
-      </Stat>
-      <Footnote>
-        Моя часть — процент от стоимости услуг каждого посещения. Для новых посещений сейчас{' '}
-        {payoutPercent}%, процент меняется в «Ещё». Выплаты засчитываются за посещения по
-        порядку дат. Чаевые в долг не входят.
-      </Footnote>
-
-      <IncomeChart weeks={weeks} months={months} />
-
-      {payouts.length > 0 ? (
-        <Section title="Полученные выплаты">
-          {payouts.map(({ id, amountInGrosze, receivedDate, note }) => (
-            <Row
-              key={id}
-              href={`/payouts/${id}`}
-              label={`Исправить выплату: ${dayLabel(receivedDate, today)}, ${formatServicePrice(amountInGrosze)}`}
-              leading={<RowIcon>{note ? <NoteIcon /> : <WalletIcon />}</RowIcon>}
-              title={rowDayLabel(receivedDate, today)}
-              subtitle={note ?? undefined}
-              value={formatServicePrice(amountInGrosze)}
-            />
-          ))}
-        </Section>
-      ) : (
-        <EmptyState
-          icon={<WalletIcon />}
-          title="Выплат пока нет"
-          text="Добавьте выплату, когда получите деньги от работодателя."
+        <Row
+          href={financeHref(period, '/payouts/history')}
+          title="Выплаты работодателя"
+          value={formatServicePrice(summary.paid)}
         />
-      )}
+        <Row
+          title={overpaid ? 'Переплата' : 'Задолженность работодателя'}
+          subtitle={`На ${displayVisitDate(period.end)}`}
+          stacked
+          value={formatServicePrice(overpaid ? debt.overpaid : debt.outstanding)}
+        />
+      </Section>
     </Screen>
   )
 }
