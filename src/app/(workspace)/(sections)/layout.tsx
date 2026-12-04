@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
-import { AppNav } from '@/components/app-nav'
+import { AppTabBar } from '@/components/app-tab-bar'
 
+/** Разделы с нижним меню. Формы лежат вне этой группы и открываются без меню. */
 export default function SectionsLayout({ children }: { children: ReactNode }) {
   return (
     <>
       {children}
-      <AppNav />
+      <AppTabBar version={process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7)} />
     </>
   )
 }

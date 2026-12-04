@@ -1,8 +1,11 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Button } from '@/components/ui/button'
+import { LargeTitle, NavBar, Screen, Section } from '@/components/ui/layout'
+import { Avatar, Row } from '@/components/ui/row'
+import { Stat } from '@/components/ui/stat'
 import { formatServicePrice } from '@/lib/services/catalog'
 import { getVisit } from '@/lib/visits/queries'
-import { displayVisitDate } from '@/lib/workspace/date'
+import { dayMonthLabel, weekdayLabel, workspaceDate } from '@/lib/workspace/date'
 import { DeleteVisitForm } from './delete-visit-form'
 
 export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
@@ -10,65 +13,79 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
   const visit = await getVisit(id)
   if (!visit) notFound()
 
+  const today = workspaceDate().iso
+  const date = dayMonthLabel(visit.date, today)
+  const itemsTotal = visit.items.reduce(
+    (sum, item) => sum + item.unitPriceInGrosze * item.quantity,
+    0,
+  )
+
   return (
-    <main className="flex-1 space-y-(--work-gap)">
-      <header className="grid justify-items-start gap-4">
-        <Link className="work-button" href="/visits">
-          <span aria-hidden="true">←</span> История
-        </Link>
-        <h1 className="work-heading">Посещение</h1>
-        <div className="grid gap-1">
-          <time className="text-sm text-muted tabular-nums" dateTime={visit.date}>
-            {displayVisitDate(visit.date)}
-          </time>
-          {visit.clientId && visit.clientName ? (
-            <Link
-              className="wrap-break-word text-accent underline underline-offset-2"
-              href={`/clients/${visit.clientId}`}
-            >
-              {visit.clientName}
-            </Link>
-          ) : (
-            <p>Разовый визит</p>
-          )}
-        </div>
-        <Link className="work-button" href={`/visits/${visit.id}/edit`}>
-          Редактировать
-        </Link>
-      </header>
+    <Screen>
+      <NavBar
+        back={{ href: `/visits?month=${visit.date.slice(0, 7)}`, label: 'История' }}
+        action={
+          <Button variant="plain" href={`/visits/${visit.id}/edit`}>
+            Изменить
+          </Button>
+        }
+      />
 
-      <section>
-        <h2 className="text-lg font-semibold">Услуги</h2>
-        <ul className="mt-2" aria-label="Услуги в визите">
-          {visit.items.map(({ position, name, unitPriceInGrosze, quantity }) => (
-            <li className="work-row flex items-baseline justify-between gap-3" key={position}>
-              <span className="min-w-0 wrap-break-word">{name}</span>
-              <span className="shrink-0 text-right text-sm text-muted tabular-nums">
-                {formatServicePrice(unitPriceInGrosze)} × {quantity}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <LargeTitle eyebrow="Посещение" title={date} subtitle={weekdayLabel(visit.date)} />
 
-      <dl className="grid gap-2 text-sm">
-        <div className="flex justify-between gap-4 font-semibold">
-          <dt>Стоимость услуг</dt>
-          <dd className="tabular-nums">{formatServicePrice(visit.totalInGrosze)}</dd>
-        </div>
-        <div className="flex justify-between gap-4">
-          <dt>Чаевые</dt>
-          <dd className="tabular-nums">{formatServicePrice(visit.tipsInGrosze)}</dd>
-        </div>
-      </dl>
+      <Stat
+        label="Стоимость услуг"
+        value={formatServicePrice(visit.totalInGrosze)}
+        note={
+          itemsTotal !== visit.totalInGrosze
+            ? `Итог изменён вручную, по услугам ${formatServicePrice(itemsTotal)}`
+            : undefined
+        }
+      >
+        <Row compact title="Чаевые" value={formatServicePrice(visit.tipsInGrosze)} />
+        <Row
+          compact
+          emphasis
+          title="Вместе с чаевыми"
+          value={formatServicePrice(visit.totalInGrosze + visit.tipsInGrosze)}
+        />
+      </Stat>
+
+      <Section title="Услуги">
+        {visit.items.map(({ position, name, unitPriceInGrosze, quantity }) => (
+          <Row
+            key={position}
+            title={name}
+            subtitle={`${formatServicePrice(unitPriceInGrosze)} × ${quantity}`}
+            value={formatServicePrice(unitPriceInGrosze * quantity)}
+          />
+        ))}
+      </Section>
+
+      <Section title="Клиентка">
+        {visit.clientId && visit.clientName ? (
+          <Row
+            href={`/clients/${visit.clientId}`}
+            leading={<Avatar name={visit.clientName} />}
+            title={visit.clientName}
+            subtitle="Карточка клиентки"
+          />
+        ) : (
+          <Row
+            leading={<Avatar name={null} />}
+            title="Разовый визит"
+            subtitle="Без карточки клиентки"
+          />
+        )}
+      </Section>
 
       <DeleteVisitForm
         key={`${visit.id}-${visit.revision}`}
         id={visit.id}
         revision={visit.revision}
-        date={displayVisitDate(visit.date)}
-        clientName={visit.clientName}
+        month={visit.date.slice(0, 7)}
+        description={`${date} — ${visit.clientName ?? 'разовый визит'}`}
       />
-    </main>
+    </Screen>
   )
 }

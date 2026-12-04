@@ -15,7 +15,7 @@ export function readClientFields(data: FormData) {
   const note = typeof rawNote === 'string' ? rawNote.trim() : ''
   const errors = {
     clientName: !name
-      ? 'Введи имя или псевдоним.'
+      ? 'Введите имя или псевдоним.'
       : name.length > maxClientNameLength
         ? 'Имя слишком длинное.'
         : undefined,

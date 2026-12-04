@@ -1,100 +1,204 @@
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
-import { VisitExample } from './visit-example'
+import { Button, IconButton } from '@/components/ui/button'
+import { FieldError, Hint, InlineField, TextArea, TextField } from '@/components/ui/form'
+import { ClockIcon, PlusIcon, SearchIcon, TagIcon, WalletIcon } from '@/components/ui/icons'
+import {
+  Card,
+  CardText,
+  EmptyState,
+  Footnote,
+  LargeTitle,
+  NavBar,
+  Screen,
+  Section,
+} from '@/components/ui/layout'
+import { Avatar, Row, RowIcon } from '@/components/ui/row'
+import { MonthSummary, SectionLink, Stat } from '@/components/ui/stat'
+import { InteractiveDemos } from './interactive-demos'
 
 export const dynamic = 'force-dynamic'
+export const metadata = { title: 'BOGDA · библиотека компонентов' }
 
-const visits = [
-  { client: 'Анна', service: 'Маникюр', date: '04.12' },
-  { client: 'Маша', service: 'Педикюр', date: '03.12' },
-  { client: 'Разовый визит', service: 'Маникюр', date: '02.12' },
-]
+const swatches = [
+  ['--ds-bg', 'Фон экрана'],
+  ['--ds-surface', 'Карточка'],
+  ['--ds-surface-2', 'Поле, нажатие'],
+  ['--ds-text', 'Текст'],
+  ['--ds-text-2', 'Подпись'],
+  ['--ds-text-3', 'Плейсхолдер'],
+  ['--ds-accent', 'Акцент'],
+  ['--ds-accent-soft', 'Мягкий акцент'],
+  ['--ds-danger', 'Опасное действие'],
+] as const
 
-const sections = ['Главная', 'Клиентки', 'История', 'Выплаты']
-
-function HomeExample() {
-  return (
-    <>
-      <main className="flex-1 space-y-(--work-gap)">
-        <header className="grid gap-3 border-b border-line pb-5">
-          <h1 className="work-masthead">BOGDA</h1>
-          <time className="text-sm text-muted" dateTime="2026-12-04">
-            Пятница, 4 декабря
-          </time>
-        </header>
-
-        <Link
-          className="work-button work-button-primary w-full"
-          href="/design-preview?screen=visit"
-        >
-          <span className="flex-1 text-left">Новое посещение</span>
-          <span aria-hidden="true">+</span>
-        </Link>
-
-        <section aria-labelledby="latest-visits">
-          <h2 className="work-heading" id="latest-visits">
-            Последние посещения
-          </h2>
-          <ul className="mt-2">
-            {visits.map(({ client, service, date }) => (
-              <li className="work-row flex items-baseline justify-between gap-3" key={date}>
-                <span className="font-medium">{client}</span>
-                <span className="text-right text-sm text-muted tabular-nums">
-                  {service} · {date}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </main>
-
-      <nav className="mt-8 border-t border-line pt-2" aria-label="Пример нижнего меню">
-        <ul className="grid grid-cols-4 text-center text-xs">
-          {sections.map((section) => (
-            <li
-              aria-current={section === 'Главная' ? 'page' : undefined}
-              className="grid min-h-11 place-items-center border-t-2 border-transparent text-muted aria-[current=page]:border-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent"
-              key={section}
-            >
-              {section}
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </>
-  )
-}
-
-export default async function DesignPreview({ searchParams }: PageProps<'/design-preview'>) {
+/**
+ * Витрина дизайн-системы: все компоненты из src/components/ui во всех состояниях.
+ * Новый компонент сначала появляется здесь, потом на экранах.
+ */
+export default async function DesignSystemPage() {
   if (!(await auth())?.user?.id) redirect('/signin')
 
-  const { screen } = await searchParams
-
   return (
-    <div className="work-shell">
-      <div className="app-shell flex flex-col">
-        <div className="mb-5 flex min-h-11 items-center justify-between gap-3 text-sm text-muted">
-          <span>Предпросмотр</span>
-          <Link className="work-button" href="/">
-            Закрыть
-          </Link>
-        </div>
+    <Screen cta="none">
+      <NavBar back={{ href: '/', label: 'Главная' }} />
+      <LargeTitle
+        eyebrow="Дизайн-система"
+        title="Компоненты"
+        subtitle="Экраны собираются только из них. Правила — в AGENTS.md."
+      />
 
-        {screen === 'visit' ? (
-          <main className="space-y-(--work-gap) pb-6">
-            <header className="grid justify-items-start gap-4">
-              <Link className="work-button" href="/design-preview">
-                <span aria-hidden="true">←</span> Назад
-              </Link>
-              <h1 className="work-heading">Новое посещение</h1>
-            </header>
-            <VisitExample />
-          </main>
-        ) : (
-          <HomeExample />
-        )}
-      </div>
-    </div>
+      <Section title="Цвета">
+        {swatches.map(([token, label]) => (
+          <Row
+            key={token}
+            compact
+            leading={
+              <span
+                className="ds-row-icon"
+                style={{
+                  background: `var(${token})`,
+                  boxShadow: 'inset 0 0 0 1px var(--ds-line)',
+                }}
+              />
+            }
+            title={label}
+            valueNote={token}
+          />
+        ))}
+      </Section>
+
+      <Section title="Текст">
+        <div className="ds-card-body">
+          <p className="ds-eyebrow">Надзаголовок · 13</p>
+          <p className="ds-title-1">Заголовок · 34</p>
+          <p className="ds-section-title">Раздел · 20</p>
+          <p>Строка · 17</p>
+          <p className="ds-subhead">Подпись · 15</p>
+          <p className="ds-footnote">Сноска · 13</p>
+        </div>
+      </Section>
+
+      <Section title="Кнопки">
+        <div className="ds-card-body ds-stack">
+          <Button block>
+            <PlusIcon />
+            Главное действие
+          </Button>
+          <Button variant="secondary" block>
+            Дополнительное
+          </Button>
+          <Button variant="danger" block>
+            Подтвердить удаление
+          </Button>
+          <Button block disabled>
+            Недоступно
+          </Button>
+          <div className="flex items-center justify-between">
+            <Button variant="plain">Изменить</Button>
+            <span className="flex gap-3">
+              <IconButton label="Добавить">
+                <PlusIcon />
+              </IconButton>
+              <IconButton label="Недоступно" disabled>
+                <PlusIcon />
+              </IconButton>
+            </span>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Строки" aside={<SectionLink href="/">Ссылка в заголовке</SectionLink>}>
+        <Row title="Просто строка" />
+        <Row title="С подписью" subtitle="Подпись под названием" value="160,00 zł" />
+        <Row
+          href="/design-preview"
+          leading={<Avatar name="Анна Ковальчик" />}
+          title="Анна Ковальчик"
+          subtitle="Открывает экран — шеврон"
+          value="180,00 zł"
+          valueNote="Сегодня"
+        />
+        <Row leading={<Avatar name={null} />} title="Разовый визит" subtitle="Без карточки" />
+        <Row
+          leading={
+            <RowIcon>
+              <WalletIcon />
+            </RowIcon>
+          }
+          title="С иконкой"
+          subtitle="Разделы, настройки"
+        />
+        <Row title="Выбранный вариант" checked />
+        <Row title="Выделенная строка" selected />
+        <Row compact title="Компактная" value="20,00 zł" />
+        <Row compact emphasis title="Итог" value="200,00 zł" />
+      </Section>
+      <Card>
+        <Row tone="danger" title="Опасное действие — последним блоком" />
+      </Card>
+
+      <Stat label="Сводка" value="320,00 zł" note="Подпись под суммой">
+        <Row compact title="Расшифровка" value="2" />
+        <Row compact title="Ещё строка" value="20,00 zł" />
+      </Stat>
+      <MonthSummary
+        label="Декабрь 2026"
+        note="5 посещений"
+        prevHref="/design-preview"
+        nextHref={null}
+        figures={[
+          { label: 'Стоимость услуг', value: '840,00 zł' },
+          { label: 'Чаевые', value: '30,00 zł' },
+        ]}
+      />
+
+      <Section title="Поля">
+        <TextField id="demo-name" placeholder="Поле на всю ширину" />
+        <TextField id="demo-search" type="search" icon={<SearchIcon />} placeholder="Поиск" />
+        <InlineField id="demo-amount" label="Сумма" suffix="zł" placeholder="0,00" />
+        <TextArea id="demo-note" placeholder="Многострочная заметка" rows={3} />
+      </Section>
+      <Section
+        title="Поле с ошибкой"
+        invalid
+        footer={
+          <>
+            <Hint>Пояснение под карточкой.</Hint>
+            <FieldError>Причина ошибки — под карточкой, красным.</FieldError>
+          </>
+        }
+      >
+        <InlineField
+          id="demo-invalid"
+          label="Чаевые"
+          suffix="zł"
+          defaultValue="abc"
+          aria-invalid
+        />
+      </Section>
+
+      <InteractiveDemos />
+
+      <Section title="Текст в карточке">
+        <CardText>
+          Заметка клиентки сохраняет переносы строк.{'\n'}Например: любит нюдовые оттенки.
+        </CardText>
+      </Section>
+
+      <EmptyState
+        icon={<ClockIcon />}
+        title="Пустое состояние"
+        text="Иконка, заголовок, пояснение и одно действие."
+        action={
+          <Button variant="secondary" href="/design-preview">
+            Действие
+          </Button>
+        }
+      />
+      <EmptyState icon={<TagIcon />} title="Без действия" text="Когда делать нечего." />
+
+      <Footnote center>Все компоненты — в src/components/ui</Footnote>
+    </Screen>
   )
 }

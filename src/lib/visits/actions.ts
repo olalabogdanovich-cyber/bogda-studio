@@ -68,7 +68,7 @@ function saveError(): VisitResult {
 
 function editConflict(): VisitResult {
   return {
-    errors: { conflict: 'Визит изменился. Открой актуальную версию, чтобы внести правки.' },
+    errors: { conflict: 'Визит изменился. Откройте актуальную версию, чтобы внести правки.' },
   }
 }
 
@@ -81,7 +81,7 @@ async function prepareVisit(
   const errors: VisitErrors = {}
   const dateInput = data.get('date')
   const date = typeof dateInput === 'string' ? parseVisitDate(dateInput) : null
-  if (!date) errors.date = 'Введи существующую дату в формате ДД.ММ.ГГГГ.'
+  if (!date) errors.date = 'Введите существующую дату в формате ДД.ММ.ГГГГ.'
 
   const mode = data.get('clientMode')
   const selectedClient = data.get('clientId')
@@ -95,7 +95,7 @@ async function prepareVisit(
   } else if (mode === 'existing' && isRecordId(selectedClient)) {
     clientId = selectedClient
   } else if (mode !== 'one-off') {
-    errors.client = 'Выбери клиентку, создай карточку или отметь разовый визит.'
+    errors.client = 'Выберите клиентку, создайте карточку или отметьте разовый визит.'
   }
 
   const serviceIds = data.getAll('serviceId')
@@ -123,13 +123,15 @@ async function prepareVisit(
     quantities.some((quantity) => quantity < 1)
   ) {
     errors.services =
-      'Выбери хотя бы одну услугу и укажи количество от 1 до 999 для каждой строки.'
+      'Выберите хотя бы одну услугу и укажите количество от 1 до 999 для каждой строки.'
   }
 
   const override = readPrice(data, 'override', undefined)
   const tipsInGrosze = readPrice(data, 'tips', 0)
-  if (override === null) errors.total = 'Введи стоимость от 0 zł, до двух знаков после запятой.'
-  if (tipsInGrosze == null) errors.tips = 'Введи чаевые от 0 zł, до двух знаков после запятой.'
+  if (override === null)
+    errors.total = 'Введите стоимость от 0 zł, до двух знаков после запятой.'
+  if (tipsInGrosze == null)
+    errors.tips = 'Введите чаевые от 0 zł, до двух знаков после запятой.'
   if (
     Object.values(errors).some(Boolean) ||
     !date ||
@@ -148,7 +150,7 @@ async function prepareVisit(
       .limit(1)
     if (!client)
       return {
-        errors: { client: 'Карточка недоступна. Выбери клиентку заново.' },
+        errors: { client: 'Карточка недоступна. Выберите клиентку заново.' },
       }
   }
 
@@ -167,7 +169,7 @@ async function prepareVisit(
     const service = original ?? byId.get(serviceId)
     if (!service)
       return {
-        errors: { services: 'Одна из услуг недоступна. Выбери её заново.' },
+        errors: { services: 'Одна из услуг недоступна. Выберите её заново.' },
       }
     const quantity = quantities[position]
     const unitPriceInGrosze =
@@ -198,7 +200,7 @@ export async function createVisit(data: FormData): Promise<VisitResult> {
   await requireSession()
   const submittedId = data.get('visitId')
   if (!isRecordId(submittedId))
-    return { errors: { form: 'Открой форму нового визита заново.' } }
+    return { errors: { form: 'Откройте форму нового визита заново.' } }
 
   const id = submittedId
   const db = getDb()
@@ -216,7 +218,7 @@ export async function createVisit(data: FormData): Promise<VisitResult> {
     if (existing) return visitSaved(id, existing.clientId)
   } catch {
     return {
-      errors: { form: 'Не удалось проверить сохранение. Попробуй ещё раз.' },
+      errors: { form: 'Не удалось проверить сохранение. Попробуйте ещё раз.' },
     }
   }
 
@@ -256,7 +258,7 @@ export async function updateVisit(
     revision < 0 ||
     revision > 2_147_483_647
   ) {
-    return { errors: { form: 'Открой форму редактирования заново.' } }
+    return { errors: { form: 'Откройте форму редактирования заново.' } }
   }
 
   const db = getDb()
@@ -339,7 +341,7 @@ export async function deleteVisit(id: string, revision: number): Promise<VisitRe
     revision < 0 ||
     revision > 2_147_483_647
   ) {
-    return { errors: { form: 'Открой подробности визита заново.' } }
+    return { errors: { form: 'Откройте подробности визита заново.' } }
   }
 
   try {
@@ -354,12 +356,14 @@ export async function deleteVisit(id: string, revision: number): Promise<VisitRe
     const [existing] = await db.select({ id: visits.id }).from(visits).where(eq(visits.id, id))
     if (existing) {
       return {
-        errors: { conflict: 'Визит изменился. Открой актуальные подробности перед удалением.' },
+        errors: {
+          conflict: 'Визит изменился. Откройте актуальные подробности перед удалением.',
+        },
       }
     }
 
     return visitSaved(id)
   } catch {
-    return { errors: { form: 'Не удалось подтвердить удаление визита. Попробуй ещё раз.' } }
+    return { errors: { form: 'Не удалось подтвердить удаление визита. Попробуйте ещё раз.' } }
   }
 }

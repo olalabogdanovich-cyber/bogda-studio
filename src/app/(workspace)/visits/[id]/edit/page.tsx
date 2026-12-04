@@ -1,5 +1,6 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { AlertIcon } from '@/components/ui/icons'
+import { EmptyState, LargeTitle, NavBar, Screen } from '@/components/ui/layout'
 import { listClients } from '@/lib/clients/queries'
 import { listServices } from '@/lib/services/queries'
 import { getVisit } from '@/lib/visits/queries'
@@ -13,17 +14,15 @@ export default async function EditVisitPage({ params }: PageProps<'/visits/[id]/
   const [clients, catalog] = await Promise.all([listClients(), listServices()])
 
   return (
-    <main className="space-y-(--work-gap) pb-6">
-      <header className="grid justify-items-start gap-4">
-        <Link className="work-button" href={`/visits/${visit.id}`}>
-          <span aria-hidden="true">←</span> Назад
-        </Link>
-        <h1 className="work-heading">Редактировать посещение</h1>
-      </header>
+    <Screen cta={catalog === null ? 'none' : 'standalone'}>
+      <NavBar back={{ href: `/visits/${visit.id}`, label: 'Отмена', cancel: true }} />
+      <LargeTitle title="Изменить посещение" />
       {catalog === null ? (
-        <p role="status" className="text-sm text-muted">
-          Каталог пока недоступен. Попробуй обновить страницу.
-        </p>
+        <EmptyState
+          icon={<AlertIcon />}
+          title="Каталог пока недоступен"
+          text="Попробуйте обновить страницу."
+        />
       ) : (
         <VisitForm
           key={`${visit.id}-${visit.revision}`}
@@ -43,6 +42,6 @@ export default async function EditVisitPage({ params }: PageProps<'/visits/[id]/
           }}
         />
       )}
-    </main>
+    </Screen>
   )
 }

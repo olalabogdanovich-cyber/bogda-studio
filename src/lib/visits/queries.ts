@@ -1,7 +1,8 @@
-import { asc, desc, eq } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, lt, sql } from 'drizzle-orm'
 import { db } from '@/db'
 import { clients, visits, visitServices } from '@/db/schema'
 import { requireSession } from '@/lib/auth/require-session'
+import { shiftMonth } from '@/lib/workspace/date'
 import { isRecordId } from '@/lib/workspace/id'
 
 export type VisitSummary = {
@@ -9,12 +10,20 @@ export type VisitSummary = {
   date: string
   clientName: string | null
   totalInGrosze: number
+  tipsInGrosze: number
+  firstService: string | null
+  serviceCount: number
 }
 
+/**
+ * Посещения от новых к старым. date — один день (ГГГГ-ММ-ДД), month — месяц (ГГГГ-ММ).
+ */
 export async function listVisits({
   clientId,
   limit,
-}: { clientId?: string; limit?: number } = {}) {
+  date,
+  month,
+}: { clientId?: string; limit?: number; date?: string; month?: string } = {}) {
   await requireSession()
   const query = db
     .select({
@@ -22,10 +31,27 @@ export async function listVisits({
       date: visits.date,
       clientName: clients.name,
       totalInGrosze: visits.totalInGrosze,
+      tipsInGrosze: visits.tipsInGrosze,
+      firstService: sql<string | null>`(
+        select ${visitServices.name} from ${visitServices}
+        where ${visitServices.visitId} = ${visits.id}
+        order by ${visitServices.position} limit 1
+      )`,
+      serviceCount: sql<number>`(
+        select count(*)::int from ${visitServices}
+        where ${visitServices.visitId} = ${visits.id}
+      )`,
     })
     .from(visits)
     .leftJoin(clients, eq(visits.clientId, clients.id))
-    .where(clientId ? eq(visits.clientId, clientId) : undefined)
+    .where(
+      and(
+        clientId ? eq(visits.clientId, clientId) : undefined,
+        date ? eq(visits.date, date) : undefined,
+        month ? gte(visits.date, `${month}-01`) : undefined,
+        month ? lt(visits.date, `${shiftMonth(month, 1)}-01`) : undefined,
+      ),
+    )
     .orderBy(desc(visits.date), desc(visits.createdAt), desc(visits.id))
 
   return limit ? query.limit(limit) : query

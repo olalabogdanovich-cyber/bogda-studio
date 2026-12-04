@@ -1,24 +1,27 @@
-import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { AlertIcon, TagIcon } from '@/components/ui/icons'
+import { EmptyState, LargeTitle, NavBar, Screen } from '@/components/ui/layout'
 import { listClients } from '@/lib/clients/queries'
 import { listServices } from '@/lib/services/queries'
 import { workspaceDate } from '@/lib/workspace/date'
 import { VisitForm } from '../visit-form'
 
-export default async function NewVisitPage() {
+export default async function NewVisitPage({ searchParams }: PageProps<'/visits/new'>) {
+  const { from } = await searchParams
   const [clients, catalog] = await Promise.all([listClients(), listServices()])
 
   return (
-    <main className="space-y-(--work-gap) pb-6">
-      <header className="grid justify-items-start gap-4">
-        <Link className="work-button" href="/">
-          <span aria-hidden="true">←</span> Назад
-        </Link>
-        <h1 className="work-heading">Новое посещение</h1>
-      </header>
+    <Screen cta={catalog?.length ? 'standalone' : 'none'}>
+      <NavBar
+        back={{ href: from === 'history' ? '/visits' : '/', label: 'Отмена', cancel: true }}
+      />
+      <LargeTitle title="Новое посещение" />
       {catalog === null ? (
-        <p role="status" className="text-sm text-muted">
-          Каталог пока недоступен. Попробуй обновить страницу.
-        </p>
+        <EmptyState
+          icon={<AlertIcon />}
+          title="Каталог пока недоступен"
+          text="Попробуйте обновить страницу."
+        />
       ) : catalog.length ? (
         <VisitForm
           id={crypto.randomUUID()}
@@ -27,15 +30,17 @@ export default async function NewVisitPage() {
           catalog={catalog}
         />
       ) : (
-        <div className="grid justify-items-start gap-3">
-          <p className="text-sm text-muted">
-            Чтобы записать визит, добавь первую услугу в каталог.
-          </p>
-          <Link className="work-button" href="/services">
-            Услуги и цены
-          </Link>
-        </div>
+        <EmptyState
+          icon={<TagIcon />}
+          title="В каталоге пока нет услуг"
+          text="Чтобы записать посещение, добавьте первую услугу."
+          action={
+            <Button href="/services/new" variant="secondary">
+              Добавить услугу
+            </Button>
+          }
+        />
       )}
-    </main>
+    </Screen>
   )
 }

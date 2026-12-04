@@ -1,6 +1,8 @@
 import { signIn } from '@/auth'
 import { ActivityForm } from '@/components/activity'
-import { SubmitButton } from '@/components/submit-button'
+import { FormMessage, Hint } from '@/components/ui/form'
+import { Card, Screen } from '@/components/ui/layout'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 const errors: Record<string, string> = {
   AccessDenied: 'Для этого аккаунта Google доступ закрыт.',
@@ -20,33 +22,25 @@ export default async function SignInPage({ searchParams }: PageProps<'/signin'>)
       : null
 
   return (
-    <main className="app-shell grid place-items-center">
-      <section className="w-full max-w-sm rounded-3xl border border-line bg-surface p-8 text-center">
-        <h1 className="text-3xl font-semibold tracking-[0.14em]">BOGDA</h1>
-        <p className="mt-3 text-sm text-muted">Приватная CRM для nail-студии</p>
-        <ActivityForm
-          className="mt-8"
-          action={async () => {
-            'use server'
-            await signIn('google', { redirectTo: '/' })
-          }}
-        >
-          <SubmitButton
-            disabled={!ready}
-            className="w-full bg-accent text-sm font-semibold text-on-accent disabled:opacity-55"
+    <Screen cta="none" center>
+      <Card>
+        <div className="grid gap-6 p-6 text-center">
+          <div className="grid gap-2">
+            <h1 className="ds-wordmark">BOGDA</h1>
+            <p className="ds-subhead">Приватная CRM для nail-студии</p>
+          </div>
+          <ActivityForm
+            action={async () => {
+              'use server'
+              await signIn('google', { redirectTo: '/' })
+            }}
           >
-            Войти через Google
-          </SubmitButton>
-        </ActivityForm>
-        {!ready && (
-          <p className="mt-3 text-sm text-muted">Вход через Google пока недоступен.</p>
-        )}
-        {errorText && (
-          <p role="alert" className="mt-3 text-sm text-muted">
-            {errorText}
-          </p>
-        )}
-      </section>
-    </main>
+            <SubmitButton disabled={!ready}>Войти через Google</SubmitButton>
+          </ActivityForm>
+          {!ready && <Hint>Вход через Google пока недоступен.</Hint>}
+          <FormMessage>{errorText}</FormMessage>
+        </div>
+      </Card>
+    </Screen>
   )
 }

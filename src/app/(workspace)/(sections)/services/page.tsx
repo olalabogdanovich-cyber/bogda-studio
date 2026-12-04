@@ -1,81 +1,73 @@
-import Link from 'next/link'
+import { Button, IconButton } from '@/components/ui/button'
+import { AlertIcon, PlusIcon, TagIcon } from '@/components/ui/icons'
+import { EmptyState, LargeTitle, Screen, Section } from '@/components/ui/layout'
+import { Row } from '@/components/ui/row'
+import { SectionLink } from '@/components/ui/stat'
 import {
   formatServicePrice,
-  isServiceCategory,
   serviceCategories,
+  type ServiceCategory,
 } from '@/lib/services/catalog'
 import { listServices } from '@/lib/services/queries'
 
-const categoryLinks = [
-  { href: '/services', label: 'Все услуги' },
-  ...Object.entries(serviceCategories).map(([category, label]) => ({
-    href: `/services?category=${category}`,
-    label,
-  })),
-]
-
-export default async function ServicesPage({ searchParams }: PageProps<'/services'>) {
-  const { category: requestedCategory } = await searchParams
-  const category = isServiceCategory(requestedCategory) ? requestedCategory : undefined
-  const rows = await listServices(category)
-  const currentHref = category ? `/services?category=${category}` : '/services'
+export default async function ServicesPage() {
+  const rows = await listServices()
 
   return (
-    <main className="flex-1 space-y-(--work-gap)">
-      <h1 className="work-heading">Услуги и цены</h1>
-      {rows !== null ? (
-        <>
-          <Link
-            className="work-button work-button-primary w-full"
-            href={category ? `/services/new?category=${category}` : '/services/new'}
-          >
-            <span className="flex-1 text-left">Добавить услугу</span>
-            <span aria-hidden="true">+</span>
-          </Link>
+    <Screen>
+      <LargeTitle
+        title="Услуги и цены"
+        action={
+          <IconButton label="Добавить услугу" href="/services/new">
+            <PlusIcon />
+          </IconButton>
+        }
+      />
 
-          <nav aria-label="Категории услуг" className="flex flex-wrap gap-2">
-            {categoryLinks.map(({ href, label }) => (
-              <Link
-                aria-current={currentHref === href ? 'page' : undefined}
-                className="work-button"
-                href={href}
-                key={href}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-
-          {rows.length ? (
-            <ul aria-label="Список услуг">
-              {rows.map(({ id, name, category: serviceCategory, priceInGrosze }) => (
-                <li className="work-row flex items-start justify-between gap-3" key={id}>
-                  <div className="min-w-0">
-                    <p className="wrap-break-word font-medium">{name}</p>
-                    {category === undefined && (
-                      <p className="mt-1 text-xs text-muted">
-                        {serviceCategories[serviceCategory]}
-                      </p>
-                    )}
-                  </div>
-                  <span className="shrink-0 text-right text-sm tabular-nums">
-                    {formatServicePrice(priceInGrosze)}
-                    <span className="block text-xs text-muted">за единицу</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="work-row text-sm text-muted">
-              {category ? 'В этой категории пока нет услуг.' : 'В каталоге пока нет услуг.'}
-            </p>
-          )}
-        </>
+      {rows === null ? (
+        <EmptyState
+          icon={<AlertIcon />}
+          title="Каталог пока недоступен"
+          text="Попробуйте обновить страницу."
+        />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          icon={<TagIcon />}
+          title="В каталоге пока нет услуг"
+          text="Услуги и цены нужны, чтобы записывать посещения."
+          action={
+            <Button href="/services/new" variant="secondary">
+              Добавить услугу
+            </Button>
+          }
+        />
       ) : (
-        <p role="status" className="work-row text-sm text-muted">
-          Каталог пока недоступен. Попробуй обновить страницу.
-        </p>
+        (Object.entries(serviceCategories) as [ServiceCategory, string][]).map(
+          ([category, label]) => {
+            const services = rows.filter((row) => row.category === category)
+            return (
+              <Section
+                key={category}
+                id={category}
+                title={label}
+                aside={
+                  <SectionLink href={`/services/new?category=${category}`}>
+                    Добавить
+                  </SectionLink>
+                }
+              >
+                {services.length ? (
+                  services.map(({ id, name, priceInGrosze }) => (
+                    <Row key={id} title={name} value={formatServicePrice(priceInGrosze)} />
+                  ))
+                ) : (
+                  <Row title={<span className="text-muted">Пока нет услуг</span>} compact />
+                )}
+              </Section>
+            )
+          },
+        )
       )}
-    </main>
+    </Screen>
   )
 }

@@ -27,10 +27,10 @@ function readPayout(data: FormData) {
 
   const errors: PayoutErrors = {}
   if (amountInGrosze === null || amountInGrosze <= 0) {
-    errors.amount = 'Введи сумму больше 0 zł, до двух знаков после запятой.'
+    errors.amount = 'Введите сумму больше 0 zł, до двух знаков после запятой.'
   }
-  if (!date) errors.date = 'Введи существующую дату в формате ДД.ММ.ГГГГ.'
-  if (!month) errors.month = 'Выбери месяц и введи год четырьмя цифрами.'
+  if (!date) errors.date = 'Введите существующую дату в формате ДД.ММ.ГГГГ.'
+  if (!month) errors.month = 'Выберите месяц, за который получена выплата.'
   if (note.length > 2000) errors.note = 'Заметка слишком длинная.'
 
   if (amountInGrosze === null || amountInGrosze <= 0 || !date || !month || errors.note) {
@@ -49,7 +49,7 @@ function readPayout(data: FormData) {
 
 export async function createPayout(id: string, data: FormData): Promise<PayoutResult> {
   await requireSession()
-  if (!isRecordId(id)) return { errors: { form: 'Открой форму новой выплаты заново.' } }
+  if (!isRecordId(id)) return { errors: { form: 'Откройте форму новой выплаты заново.' } }
 
   const result = readPayout(data)
   if (result.errors) return { errors: result.errors }
@@ -76,10 +76,10 @@ export async function createPayout(id: string, data: FormData): Promise<PayoutRe
       return { month: existing.periodStart.slice(0, 7) }
     }
   } catch {
-    return { errors: { form: 'Не удалось сохранить выплату. Попробуй ещё раз.' } }
+    return { errors: { form: 'Не удалось сохранить выплату. Попробуйте ещё раз.' } }
   }
 
-  return { errors: { form: 'Не удалось подтвердить сохранение. Попробуй ещё раз.' } }
+  return { errors: { form: 'Не удалось подтвердить сохранение. Попробуйте ещё раз.' } }
 }
 
 export async function updatePayout(id: string, data: FormData): Promise<PayoutResult> {
@@ -99,6 +99,6 @@ export async function updatePayout(id: string, data: FormData): Promise<PayoutRe
     revalidatePath('/payouts')
     return { month: saved.periodStart.slice(0, 7) }
   } catch {
-    return { errors: { form: 'Не удалось сохранить изменения. Попробуй ещё раз.' } }
+    return { errors: { form: 'Не удалось сохранить изменения. Попробуйте ещё раз.' } }
   }
 }

@@ -19,7 +19,7 @@ export async function createClient(
   try {
     await db.insert(clients).values({ id, ...values })
   } catch {
-    return { errors: { ...errors, form: 'Не удалось сохранить карточку. Попробуй ещё раз.' } }
+    return { errors: { ...errors, form: 'Не удалось сохранить карточку. Попробуйте ещё раз.' } }
   }
 
   revalidatePath('/clients')

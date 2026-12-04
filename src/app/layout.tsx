@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist } from 'next/font/google'
 import { ActivityProvider } from '@/components/activity'
+import { themeScript } from '@/components/ui/theme'
 import './globals.css'
 
 const geist = Geist({ variable: '--font-geist-sans', subsets: ['latin', 'cyrillic'] })
@@ -18,14 +19,18 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fcf8f6' },
-    { media: '(prefers-color-scheme: dark)', color: '#201719' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f1ee' },
+    { media: '(prefers-color-scheme: dark)', color: '#160f12' },
   ],
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="ru" className={`${geist.variable} antialiased`}>
+    // data-theme ставит themeScript до гидратации, поэтому атрибут может отличаться от SSR.
+    <html lang="ru" className={`${geist.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <ActivityProvider>{children}</ActivityProvider>
       </body>

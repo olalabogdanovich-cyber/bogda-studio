@@ -1,40 +1,77 @@
-import Link from 'next/link'
-import { BuildFooter } from '@/components/build-footer'
-import { SignOut } from '@/components/sign-out'
-import { VisitList } from '@/components/visit-list'
+import { Button } from '@/components/ui/button'
+import { ClockIcon, PlusIcon, WalletIcon } from '@/components/ui/icons'
+import { BottomAction, EmptyState, LargeTitle, Screen, Section } from '@/components/ui/layout'
+import { Row, RowIcon } from '@/components/ui/row'
+import { SectionLink, Stat } from '@/components/ui/stat'
+import { VisitRow } from '@/components/visit-row'
+import { monthlyPayouts } from '@/lib/payouts/queries'
+import { formatServicePrice } from '@/lib/services/catalog'
 import { listVisits } from '@/lib/visits/queries'
-import { workspaceDate } from '@/lib/workspace/date'
+import { monthTitle, weekdayLabel, workspaceDate, dayMonthLabel } from '@/lib/workspace/date'
 
 export default async function Home() {
-  const visits = await listVisits({ limit: 3 })
-  const date = workspaceDate()
+  const today = workspaceDate().iso
+  const month = today.slice(0, 7)
+  const [todays, latest, { summary }] = await Promise.all([
+    listVisits({ date: today }),
+    listVisits({ limit: 3 }),
+    monthlyPayouts(month),
+  ])
+  const servicesTotal = todays.reduce((sum, visit) => sum + visit.totalInGrosze, 0)
+  const tipsTotal = todays.reduce((sum, visit) => sum + visit.tipsInGrosze, 0)
 
   return (
-    <>
-      <main className="flex-1 space-y-(--work-gap)">
-        <header className="grid gap-3 border-b border-line pb-5">
-          <h1 className="work-masthead">BOGDA</h1>
-          <time className="text-sm text-muted first-letter:uppercase" dateTime={date.iso}>
-            {date.heading}
-          </time>
-        </header>
+    <Screen cta="tabbar">
+      <LargeTitle
+        eyebrow="BOGDA"
+        title="Сегодня"
+        subtitle={`${weekdayLabel(today)}, ${dayMonthLabel(today, today)}`}
+      />
 
-        <Link className="work-button work-button-primary w-full" href="/visits/new">
-          <span className="flex-1 text-left">Новое посещение</span>
-          <span aria-hidden="true">+</span>
-        </Link>
+      <Stat label="Стоимость услуг за день" value={formatServicePrice(servicesTotal)}>
+        <Row compact title="Посещений" value={String(todays.length)} />
+        <Row compact title="Чаевые" value={formatServicePrice(tipsTotal)} />
+      </Stat>
 
-        <section aria-labelledby="latest-visits">
-          <h2 className="work-heading" id="latest-visits">
-            Последние посещения
-          </h2>
-          <VisitList visits={visits} empty="Здесь появятся сохранённые посещения." />
-        </section>
-      </main>
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-2">
-        <SignOut />
-        <BuildFooter />
-      </div>
-    </>
+      {latest.length > 0 ? (
+        <Section
+          title="Последние посещения"
+          aside={<SectionLink href="/visits">Все</SectionLink>}
+        >
+          {latest.map((visit) => (
+            <VisitRow key={visit.id} visit={visit} showDate today={today} />
+          ))}
+        </Section>
+      ) : (
+        <EmptyState
+          icon={<ClockIcon />}
+          title="Пока нет посещений"
+          text="Сохранённые посещения появятся здесь и в истории."
+        />
+      )}
+
+      <Section title="Выплаты">
+        <Row
+          href={`/payouts?month=${month}`}
+          leading={
+            <RowIcon>
+              <WalletIcon />
+            </RowIcon>
+          }
+          title={monthTitle(month)}
+          subtitle={summary.overpaid > BigInt(0) ? 'Переплата' : 'Осталось получить'}
+          value={formatServicePrice(
+            summary.overpaid > BigInt(0) ? summary.overpaid : summary.outstanding,
+          )}
+        />
+      </Section>
+
+      <BottomAction>
+        <Button href="/visits/new" block>
+          <PlusIcon />
+          Новое посещение
+        </Button>
+      </BottomAction>
+    </Screen>
   )
 }

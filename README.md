@@ -52,10 +52,10 @@ https://<домен>/api/auth/callback/google
 
 ## Деплой и установка
 
-Импортируйте репозиторий в Vercel и добавьте `DATABASE_URL`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` и `ALLOWED_EMAILS` в настройки окружения нужного деплоя. При использовании доверенного прокси настройте `AUTH_TRUST_HOST=true`, если это необходимо для Auth.js. Добавьте HTTPS-адрес callback в Google Cloud Console. Миграции запускаются локально. Футер показывает короткий `VERCEL_GIT_COMMIT_SHA`, когда Vercel его предоставляет.
+Импортируйте репозиторий в Vercel и добавьте `DATABASE_URL`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` и `ALLOWED_EMAILS` в настройки окружения нужного деплоя. При использовании доверенного прокси настройте `AUTH_TRUST_HOST=true`, если это необходимо для Auth.js. Добавьте HTTPS-адрес callback в Google Cloud Console. Миграции запускаются локально. Панель «Ещё» показывает короткий `VERCEL_GIT_COMMIT_SHA` в строке «Обновить приложение», когда Vercel его предоставляет.
 
 На iPhone откройте приложение в Safari и выберите **Поделиться → На экран «Домой»**. На Android откройте меню браузера и выберите установку приложения. Вход в установленной PWA выполняется через Google. Приложению нужен доступ к сети.
 
 ## Структура
 
-Страницы и API находятся в `src/app`, компоненты в `src/components`, авторизация и схема в `src/auth*.ts` и `src/db`. SQL-миграции хранятся в `drizzle/`. Проектные решения собраны в [docs/DESIGN.md](docs/DESIGN.md), требования и сценарии — в OpenSpec.
+Страницы и API находятся в `src/app`, библиотека компонентов дизайн-системы — в `src/components/ui` (витрина: `/design-preview`), компоненты приложения — в `src/components`, авторизация и схема — в `src/auth*.ts` и `src/db`. SQL-миграции хранятся в `drizzle/`. Архитектура и дизайн-система описаны в [docs/DESIGN.md](docs/DESIGN.md), правила для агентов — в [AGENTS.md](AGENTS.md), требования и сценарии — в OpenSpec.

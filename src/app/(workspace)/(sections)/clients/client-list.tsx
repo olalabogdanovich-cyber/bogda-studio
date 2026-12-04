@@ -1,44 +1,67 @@
 'use client'
 
-import Link from 'next/link'
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { TextField } from '@/components/ui/form'
+import { PersonIcon, SearchIcon } from '@/components/ui/icons'
+import { Card, EmptyState, Footnote } from '@/components/ui/layout'
+import { Avatar, Row } from '@/components/ui/row'
 import { matchingClients, type ClientOption } from '@/lib/clients/fields'
 
 export function ClientList({ clients }: { clients: ClientOption[] }) {
   const [query, setQuery] = useState('')
   const matches = matchingClients(clients, query)
 
+  if (clients.length === 0) {
+    return (
+      <EmptyState
+        icon={<PersonIcon />}
+        title="Пока нет карточек"
+        text="Добавьте клиентку здесь или прямо из формы посещения."
+        action={
+          <Button href="/clients/new" variant="secondary">
+            Добавить клиентку
+          </Button>
+        }
+      />
+    )
+  }
+
   return (
     <>
-      <label className="grid gap-1.5 text-sm">
-        Поиск по имени
-        <input
-          className="work-input"
-          onChange={(event) => setQuery(event.target.value)}
+      <Card>
+        <TextField
+          id="clients-search"
           type="search"
+          icon={<SearchIcon />}
+          placeholder="Найти по имени"
+          autoComplete="off"
           value={query}
+          onChange={(event) => setQuery(event.target.value)}
         />
-      </label>
+      </Card>
       {matches.length > 0 ? (
-        <ul aria-label="Список клиенток">
-          {matches.map(({ id, name }) => (
-            <li className="work-row" key={id}>
-              <Link
-                className="flex items-center justify-between gap-3 hover:underline"
+        <section className="ds-section" aria-label="Список клиенток">
+          <Card>
+            {matches.map(({ id, name }) => (
+              <Row
+                key={id}
                 href={`/clients/${id}`}
-              >
-                <span className="min-w-0 wrap-break-word font-medium">{name}</span>
-                <span aria-hidden="true">→</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                leading={<Avatar name={name} />}
+                title={name}
+              />
+            ))}
+          </Card>
+          <Footnote center>
+            {query.trim() ? `Найдено: ${matches.length}` : `Всего: ${clients.length}`}
+          </Footnote>
+        </section>
       ) : (
-        <p className="work-row text-sm text-muted">
-          {query.trim()
-            ? 'Клиентки с таким именем не найдены.'
-            : 'Здесь появятся карточки клиенток.'}
-        </p>
+        <EmptyState
+          icon={<SearchIcon />}
+          title="Никого не нашли"
+          text={`Клиенток с именем «${query.trim()}» нет.`}
+        />
       )}
     </>
   )

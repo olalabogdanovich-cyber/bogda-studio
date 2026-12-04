@@ -1,33 +1,71 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { VisitList } from '@/components/visit-list'
+import { Button } from '@/components/ui/button'
+import { ClockIcon } from '@/components/ui/icons'
+import {
+  CardText,
+  EmptyState,
+  LargeTitle,
+  NavBar,
+  Screen,
+  Section,
+} from '@/components/ui/layout'
+import { Row } from '@/components/ui/row'
+import { Stat } from '@/components/ui/stat'
+import { VisitRow } from '@/components/visit-row'
 import { getClient } from '@/lib/clients/queries'
+import { formatServicePrice } from '@/lib/services/catalog'
 import { listVisits } from '@/lib/visits/queries'
+import { workspaceDate } from '@/lib/workspace/date'
+import { plural, visitWords } from '@/lib/workspace/plural'
 
 export default async function ClientPage({ params }: PageProps<'/clients/[id]'>) {
   const { id } = await params
   const client = await getClient(id)
   if (!client) notFound()
   const visits = await listVisits({ clientId: client.id })
+  const today = workspaceDate().iso
+  const servicesTotal = visits.reduce((sum, visit) => sum + visit.totalInGrosze, 0)
+  const tipsTotal = visits.reduce((sum, visit) => sum + visit.tipsInGrosze, 0)
 
   return (
-    <main className="flex-1 space-y-(--work-gap)">
-      <header className="grid justify-items-start gap-4">
-        <Link className="work-button" href="/clients">
-          <span aria-hidden="true">←</span> Клиентки
-        </Link>
-        <h1 className="work-heading wrap-break-word">{client.name}</h1>
-      </header>
-      {client.note && (
-        <section>
-          <h2 className="text-lg font-semibold">Заметка</h2>
-          <p className="mt-2 whitespace-pre-wrap wrap-break-word text-muted">{client.note}</p>
-        </section>
+    <Screen>
+      <NavBar back={{ href: '/clients', label: 'Клиентки' }} />
+      <LargeTitle eyebrow="Клиентка" title={client.name} />
+
+      {visits.length > 0 && (
+        <Stat
+          label="Стоимость услуг за всё время"
+          value={formatServicePrice(servicesTotal)}
+          note={plural(visits.length, visitWords)}
+        >
+          <Row compact title="Чаевые" value={formatServicePrice(tipsTotal)} />
+        </Stat>
       )}
-      <section>
-        <h2 className="text-lg font-semibold">Посещения</h2>
-        <VisitList visits={visits} empty="У клиентки пока нет сохранённых посещений." />
-      </section>
-    </main>
+
+      {client.note && (
+        <Section title="Заметка">
+          <CardText>{client.note}</CardText>
+        </Section>
+      )}
+
+      {visits.length > 0 ? (
+        <Section title="Посещения">
+          {visits.map((visit) => (
+            <VisitRow key={visit.id} visit={visit} by="date" today={today} />
+          ))}
+        </Section>
+      ) : (
+        <EmptyState
+          icon={<ClockIcon />}
+          title="Посещений пока нет"
+          text="Посещения этой клиентки появятся здесь."
+          action={
+            <Button href="/visits/new" variant="secondary">
+              Новое посещение
+            </Button>
+          }
+        />
+      )}
+    </Screen>
   )
 }

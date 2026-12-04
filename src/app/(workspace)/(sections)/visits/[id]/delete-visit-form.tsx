@@ -1,67 +1,92 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ActivityForm } from '@/components/activity'
-import { SubmitButton } from '@/components/submit-button'
+import { Button } from '@/components/ui/button'
+import { FormMessage } from '@/components/ui/form'
+import { Card } from '@/components/ui/layout'
+import { Row } from '@/components/ui/row'
+import { Sheet } from '@/components/ui/sheet'
+import { SubmitButton } from '@/components/ui/submit-button'
 import { deleteVisit, type VisitErrors } from '@/lib/visits/actions'
 
+/** Удаление: красная строка последним блоком экрана и подтверждение в выдвижной панели. */
 export function DeleteVisitForm({
   id,
   revision,
-  date,
-  clientName,
+  month,
+  description,
 }: {
   id: string
   revision: number
-  date: string
-  clientName: string | null
+  month: string
+  description: string
 }) {
   const router = useRouter()
+  const sheet = useRef<HTMLDialogElement>(null)
   const [errors, setErrors] = useState<VisitErrors>({})
   const [deleted, setDeleted] = useState(false)
 
   return (
-    <ActivityForm
-      className="grid justify-items-start gap-2"
-      onSubmit={(event) => {
-        if (
-          !window.confirm(
-            `Удалить визит ${date} — ${clientName ?? 'Разовый визит'}? Восстановить его нельзя.`,
-          )
-        ) {
-          event.preventDefault()
-        }
-      }}
-      action={async () => {
-        setErrors({})
-        try {
-          const result = await deleteVisit(id, revision)
-          if (result.errors) {
-            setErrors(result.errors)
-            return false
-          }
-          setDeleted(true)
-          router.replace('/visits')
-        } catch {
-          setErrors({ form: 'Не удалось подтвердить удаление визита. Попробуй ещё раз.' })
-          return false
-        }
-      }}
-    >
-      <SubmitButton className="work-button text-muted" disabled={deleted || !!errors.conflict}>
-        Удалить визит
-      </SubmitButton>
-      {(errors.conflict || errors.form) && (
-        <p className="text-sm" role="alert">
-          {errors.conflict ?? errors.form}
+    <>
+      <Card>
+        <Row
+          tone="danger"
+          title="Удалить посещение"
+          disabled={deleted}
+          onClick={() => {
+            setErrors({})
+            sheet.current?.showModal()
+          }}
+        />
+      </Card>
+
+      <Sheet ref={sheet} title="Удалить посещение?">
+        <p className="ds-subhead">
+          {description} исчезнет из истории и из начислений за месяц. Отменить удаление нельзя.
         </p>
-      )}
-      {errors.conflict && (
-        <button className="work-button" type="button" onClick={() => router.refresh()}>
-          Открыть актуальные подробности
-        </button>
-      )}
-    </ActivityForm>
+        <FormMessage>{errors.conflict ?? errors.form}</FormMessage>
+        <ActivityForm
+          className="ds-stack"
+          action={async () => {
+            setErrors({})
+            try {
+              const result = await deleteVisit(id, revision)
+              if (result.errors) {
+                setErrors(result.errors)
+                return false
+              }
+              setDeleted(true)
+              sheet.current?.close()
+              router.replace(`/visits?month=${month}`)
+            } catch {
+              setErrors({ form: 'Не удалось подтвердить удаление визита. Попробуйте ещё раз.' })
+              return false
+            }
+          }}
+        >
+          {errors.conflict ? (
+            <Button
+              variant="secondary"
+              block
+              onClick={() => {
+                sheet.current?.close()
+                router.refresh()
+              }}
+            >
+              Открыть актуальные подробности
+            </Button>
+          ) : (
+            <SubmitButton variant="danger" disabled={deleted}>
+              Удалить
+            </SubmitButton>
+          )}
+          <Button variant="secondary" block onClick={() => sheet.current?.close()}>
+            Отмена
+          </Button>
+        </ActivityForm>
+      </Sheet>
+    </>
   )
 }
