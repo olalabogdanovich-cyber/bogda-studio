@@ -44,7 +44,8 @@ export function DeleteVisitForm({
 
       <Sheet ref={sheet} title="Удалить посещение?">
         <p className="ds-subhead">
-          {description} исчезнет из истории и из начислений за месяц. Отменить удаление нельзя.
+          {description} исчезнет из истории, долг работодателя пересчитается. Отменить удаление
+          нельзя.
         </p>
         <FormMessage>{errors.conflict ?? errors.form}</FormMessage>
         <ActivityForm

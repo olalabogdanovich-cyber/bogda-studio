@@ -39,7 +39,7 @@ export default async function Home() {
         }
       />
 
-      <Stat label="Стоимость услуг за день" value={formatServicePrice(servicesTotal)}>
+      <Stat label="Стоимость услуг сегодня" value={formatServicePrice(servicesTotal)}>
         <Row compact title="Посещений" value={String(todays.length)} />
         <Row compact title="Чаевые" value={formatServicePrice(tipsTotal)} />
       </Stat>
