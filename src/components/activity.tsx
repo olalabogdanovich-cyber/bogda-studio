@@ -49,7 +49,7 @@ export function ActivityBar({ done = false }: { done?: boolean }) {
 }
 
 type ActivityFormProps = Omit<ComponentProps<'form'>, 'action'> & {
-  action: (data: FormData) => Promise<void>
+  action: (data: FormData) => Promise<void | false>
 }
 
 export function ActivityForm({ action, ...props }: ActivityFormProps) {
@@ -62,8 +62,7 @@ export function ActivityForm({ action, ...props }: ActivityFormProps) {
         const finish = begin?.()
         let succeeded = false
         try {
-          await action(data)
-          succeeded = true
+          succeeded = (await action(data)) !== false
         } finally {
           finish?.(succeeded)
         }

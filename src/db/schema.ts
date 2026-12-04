@@ -1,6 +1,20 @@
 // Имена столбцов в Postgres используют snake_case. Ключи OAuth сохраняют имена Auth.js.
-import { integer, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
+import {
+  check,
+  date,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core'
 import type { AdapterAccountType } from 'next-auth/adapters'
+import { maxClientNameLength, maxClientNoteLength } from '../lib/clients/fields'
+import { maxServiceNameLength, type ServiceCategory } from '../lib/services/catalog'
 
 export const authUsers = pgTable('auth_user', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -47,4 +61,71 @@ export const authVerificationTokens = pgTable(
     expires: timestamp('expires', { withTimezone: true }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.identifier, t.token] })],
+)
+
+export const services = pgTable(
+  'services',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    name: varchar('name', { length: maxServiceNameLength }).notNull(),
+    category: text('category').$type<ServiceCategory>().notNull(),
+    priceInGrosze: integer('price_in_grosze').notNull(),
+  },
+  (table) => [
+    check('services_name_not_blank', sql`length(btrim(${table.name})) > 0`),
+    check(
+      'services_category_valid',
+      sql`${table.category} in ('manicure', 'pedicure', 'extras')`,
+    ),
+    check('services_price_nonnegative', sql`${table.priceInGrosze} >= 0`),
+  ],
+)
+
+export const clients = pgTable(
+  'clients',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    name: varchar('name', { length: maxClientNameLength }).notNull(),
+    note: varchar('note', { length: maxClientNoteLength }),
+  },
+  (table) => [check('clients_name_not_blank', sql`length(btrim(${table.name})) > 0`)],
+)
+
+export const visits = pgTable(
+  'visits',
+  {
+    id: uuid('id').primaryKey(),
+    clientId: uuid('client_id').references(() => clients.id),
+    date: date('date', { mode: 'string' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    totalInGrosze: integer('total_in_grosze').notNull(),
+    tipsInGrosze: integer('tips_in_grosze').notNull().default(0),
+  },
+  (table) => [
+    index('visits_recent_idx').on(table.date, table.createdAt, table.id),
+    index('visits_client_recent_idx').on(table.clientId, table.date, table.createdAt, table.id),
+    check('visits_total_nonnegative', sql`${table.totalInGrosze} >= 0`),
+    check('visits_tips_nonnegative', sql`${table.tipsInGrosze} >= 0`),
+  ],
+)
+
+export const visitServices = pgTable(
+  'visit_services',
+  {
+    visitId: uuid('visit_id')
+      .notNull()
+      .references(() => visits.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    serviceId: uuid('service_id')
+      .notNull()
+      .references(() => services.id),
+    name: varchar('name', { length: maxServiceNameLength }).notNull(),
+    unitPriceInGrosze: integer('unit_price_in_grosze').notNull(),
+    quantity: integer('quantity').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.visitId, table.position] }),
+    check('visit_services_price_nonnegative', sql`${table.unitPriceInGrosze} >= 0`),
+    check('visit_services_quantity_valid', sql`${table.quantity} between 1 and 999`),
+  ],
 )

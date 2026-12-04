@@ -13,9 +13,7 @@ export function SignOut() {
       }}
       className="text-center"
     >
-      <SubmitButton className="text-sm font-medium text-muted hover:bg-surface">
-        Выйти
-      </SubmitButton>
+      <SubmitButton className="work-button text-muted">Выйти</SubmitButton>
     </ActivityForm>
   )
 }
