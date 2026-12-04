@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { ChoiceList, Segmented, Stepper } from '@/components/ui/controls'
 import { DateField, MonthField } from '@/components/ui/date-field'
+import { ExpandableRow } from '@/components/ui/expandable-row'
 import { PlusIcon } from '@/components/ui/icons'
 import { Section } from '@/components/ui/layout'
 import { Row } from '@/components/ui/row'
@@ -30,6 +31,7 @@ export function InteractiveDemos() {
   const [choice, setChoice] = useState<(typeof choices)[number][0] | ''>('manicure')
   const [quantity, setQuantity] = useState(1)
   const [removed, setRemoved] = useState(false)
+  const [share, setShare] = useState(40)
   const sheet = useRef<HTMLDialogElement>(null)
 
   return (
@@ -80,6 +82,27 @@ export function InteractiveDemos() {
             />
           </div>
         )}
+      </Section>
+
+      <Section title="Раскрывающаяся строка">
+        <ExpandableRow
+          title={`Моя часть · ${share}%`}
+          value={`${(420 * share) / 100} zł`}
+          highlight={share !== 40}
+        >
+          <div className="ds-panel-line">
+            <span className="ds-subhead">Шаг 5%, значение со знаком «%»</span>
+            <Stepper
+              label="Процент"
+              value={share}
+              min={0}
+              max={100}
+              step={5}
+              format={(value) => `${value}%`}
+              onChange={setShare}
+            />
+          </div>
+        </ExpandableRow>
       </Section>
 
       <Section title="Дата и месяц">

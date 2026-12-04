@@ -33,7 +33,7 @@ export function PercentForm({ initialPercent }: { initialPercent: number }) {
           <>
             <Hint>
               Подставляется в новые посещения. Сохранённые посещения сохраняют свой процент, его
-              можно изменить в самом посещении. Для услуг вне кассы ставьте 100%.
+              можно изменить в самом посещении.
             </Hint>
             <FieldError id="percent-error">{errors.percent}</FieldError>
           </>

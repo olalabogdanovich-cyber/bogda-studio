@@ -85,6 +85,8 @@ export function Stepper({
   name,
   min = 1,
   max = 999,
+  step = 1,
+  format = String,
 }: {
   value: number
   onChange: (value: number) => void
@@ -93,6 +95,9 @@ export function Stepper({
   name?: string
   min?: number
   max?: number
+  step?: number
+  /** Как показать значение, например (value) => `${value}%`. */
+  format?: (value: number) => string
 }) {
   const removable = onRemove && value <= min
   return (
@@ -112,17 +117,17 @@ export function Stepper({
           type="button"
           aria-label={`Меньше: ${label}`}
           disabled={value <= min}
-          onClick={() => onChange(value - 1)}
+          onClick={() => onChange(Math.max(min, value - step))}
         >
           <MinusIcon />
         </button>
       )}
-      <output aria-label={`Количество: ${label}`}>{value}</output>
+      <output aria-label={`${label}: ${format(value)}`}>{format(value)}</output>
       <button
         type="button"
         aria-label={`Больше: ${label}`}
         disabled={value >= max}
-        onClick={() => onChange(value + 1)}
+        onClick={() => onChange(Math.min(max, value + step))}
       >
         <PlusIcon size={20} />
       </button>

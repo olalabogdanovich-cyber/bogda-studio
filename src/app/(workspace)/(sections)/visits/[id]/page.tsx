@@ -43,6 +43,11 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
             : undefined
         }
       >
+        <Row
+          compact
+          title={`Моя часть · ${visit.payoutPercent}%`}
+          value={formatServicePrice(visitAccrual(visit.totalInGrosze, visit.payoutPercent))}
+        />
         <Row compact title="Чаевые" value={formatServicePrice(visit.tipsInGrosze)} />
         <Row
           compact
@@ -51,16 +56,6 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
           value={formatServicePrice(visit.totalInGrosze + visit.tipsInGrosze)}
         />
       </Stat>
-
-      <Section title="Начисление мастеру">
-        <Row compact title="Процент мастера" value={`${visit.payoutPercent}%`} />
-        <Row
-          compact
-          emphasis
-          title="Начисление"
-          value={formatServicePrice(visitAccrual(visit.totalInGrosze, visit.payoutPercent))}
-        />
-      </Section>
 
       <Section title="Услуги">
         {visit.items.map(({ position, name, unitPriceInGrosze, quantity }) => (

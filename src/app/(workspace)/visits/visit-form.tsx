@@ -7,6 +7,7 @@ import { ClientRow, lastVisitLabel } from '@/components/client-row'
 import { Button } from '@/components/ui/button'
 import { Segmented, Stepper } from '@/components/ui/controls'
 import { DateField } from '@/components/ui/date-field'
+import { ExpandableRow } from '@/components/ui/expandable-row'
 import { FieldError, FormMessage, Hint, InlineField, TextField } from '@/components/ui/form'
 import { PlusIcon, SearchIcon } from '@/components/ui/icons'
 import { BottomAction, Section } from '@/components/ui/layout'
@@ -20,7 +21,7 @@ import {
   serviceCategories,
   type ServiceCategory,
 } from '@/lib/services/catalog'
-import { parsePayoutPercent, visitAccrual } from '@/lib/payouts/percent'
+import { visitAccrual } from '@/lib/payouts/percent'
 import { createVisit, updateVisit, type VisitErrors } from '@/lib/visits/actions'
 import type { LastServices } from '@/lib/visits/queries'
 import { rowDayLabel, workspaceDate } from '@/lib/workspace/date'
@@ -79,7 +80,7 @@ export function VisitForm({
   edit?: EditValues
   /** Услуги прошлого посещения каждой клиентки — только для нового посещения. */
   lastServices?: LastServices
-  /** Процент мастера по умолчанию для нового посещения. */
+  /** Процент мастера по умолчанию: подставляется в новое посещение и стоит первым вариантом. */
   defaultPercent?: number
 }) {
   const router = useRouter()
@@ -112,7 +113,9 @@ export function VisitForm({
       ? toDecimal(edit.totalInGrosze)
       : undefined
   })
-  const [percent, setPercent] = useState(String(edit?.payoutPercent ?? defaultPercent ?? 40))
+  const basePercent = defaultPercent ?? 40
+  const [percent, setPercent] = useState(edit?.payoutPercent ?? basePercent)
+  const [customPercent, setCustomPercent] = useState(percent !== basePercent && percent !== 100)
   const [tips, setTips] = useState(edit?.tipsInGrosze ? toDecimal(edit.tipsInGrosze) : '')
   const [errors, setErrors] = useState<VisitErrors>({})
   const [saved, setSaved] = useState(false)
@@ -126,8 +129,18 @@ export function VisitForm({
     original?.serviceId === serviceId ? original.name : (byId.get(serviceId)?.name ?? '')
   const subtotal = items.reduce((total, item) => total + priceOf(item) * item.quantity, 0)
   const totalValue = override === undefined ? subtotal : parseServicePrice(override)
-  const tipsValue = tips.trim() ? parseServicePrice(tips) : 0
-  const percentValue = parsePayoutPercent(percent)
+  const percentChoice = customPercent ? 'custom' : percent === basePercent ? 'default' : 'all'
+  const percentOptions =
+    basePercent === 100
+      ? ([
+          ['default', `${basePercent}%`],
+          ['custom', 'Другой'],
+        ] as const)
+      : ([
+          ['default', `${basePercent}%`],
+          ['all', 'Всё мне'],
+          ['custom', 'Другой'],
+        ] as const)
   const today = workspaceDate().iso
   const found = query.trim() ? matchingClients(clients, query) : clients
   const visibleClients = found.slice(0, clientLimit)
@@ -434,7 +447,7 @@ export function VisitForm({
 
       <Section
         title="Оплата"
-        invalid={Boolean(errors.total || errors.tips)}
+        invalid={Boolean(errors.total || errors.tips || errors.percent)}
         footer={
           <>
             {override !== undefined && parseServicePrice(override) !== subtotal && (
@@ -445,7 +458,9 @@ export function VisitForm({
                 </button>
               </Hint>
             )}
-            <FieldError id="visit-total-error">{errors.total ?? errors.tips}</FieldError>
+            <FieldError id="visit-total-error">
+              {errors.total ?? errors.tips ?? errors.percent}
+            </FieldError>
           </>
         }
       >
@@ -472,6 +487,39 @@ export function VisitForm({
             else formatOnBlur(override, setOverride)
           }}
         />
+        <ExpandableRow
+          title={`Моя часть · ${percent}%`}
+          value={
+            totalValue === null ? '—' : formatServicePrice(visitAccrual(totalValue, percent))
+          }
+          highlight={percent !== basePercent}
+        >
+          <Segmented
+            label="Процент мастера"
+            value={percentChoice}
+            options={percentOptions}
+            onChange={(choice) => {
+              clearError('percent')
+              setCustomPercent(choice === 'custom')
+              if (choice === 'default') setPercent(basePercent)
+              if (choice === 'all') setPercent(100)
+            }}
+          />
+          {percentChoice === 'custom' && (
+            <div className="ds-panel-line">
+              <span className="ds-subhead">Процент мастера</span>
+              <Stepper
+                label="Процент мастера"
+                value={percent}
+                min={0}
+                max={100}
+                step={5}
+                format={(value) => `${value}%`}
+                onChange={setPercent}
+              />
+            </div>
+          )}
+        </ExpandableRow>
         <InlineField
           id="visit-tips"
           name="tips"
@@ -488,53 +536,7 @@ export function VisitForm({
           }}
           onBlur={() => formatOnBlur(tips, (value) => setTips(value ?? ''))}
         />
-        <Row
-          compact
-          emphasis
-          title="Вместе с чаевыми"
-          value={
-            totalValue === null || tipsValue === null
-              ? '—'
-              : formatServicePrice(totalValue + tipsValue)
-          }
-        />
-      </Section>
-
-      <Section
-        title="Начисление мастеру"
-        invalid={Boolean(errors.percent)}
-        footer={
-          <>
-            <Hint>Для услуг вне кассы поставьте 100%.</Hint>
-            <FieldError id="visit-percent-error">{errors.percent}</FieldError>
-          </>
-        }
-      >
-        <InlineField
-          id="visit-percent"
-          name="payoutPercent"
-          label="Процент мастера"
-          suffix="%"
-          inputMode="numeric"
-          maxLength={3}
-          value={percent}
-          aria-invalid={Boolean(errors.percent)}
-          aria-describedby={errors.percent ? 'visit-percent-error' : undefined}
-          onChange={(event) => {
-            setPercent(event.target.value)
-            clearError('percent')
-          }}
-        />
-        <Row
-          compact
-          emphasis
-          title="Начисление"
-          value={
-            totalValue === null || percentValue === null
-              ? '—'
-              : formatServicePrice(visitAccrual(totalValue, percentValue))
-          }
-        />
+        <input type="hidden" name="payoutPercent" value={percent} />
       </Section>
 
       <FormMessage>{errors.form ?? errors.conflict}</FormMessage>

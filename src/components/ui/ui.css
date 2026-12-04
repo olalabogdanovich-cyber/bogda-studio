@@ -322,6 +322,8 @@ html:has(.ds-sheet[open]) {
   }
 
   .ds-row + .ds-row::before,
+  .ds-row-panel + .ds-row::before,
+  .ds-row-panel + .ds-field::before,
   .ds-row + .ds-field::before,
   .ds-field + .ds-row::before,
   .ds-field + .ds-field::before,
@@ -425,6 +427,34 @@ html:has(.ds-sheet[open]) {
     flex: none;
     margin-right: -0.25rem;
     color: var(--ds-text-3);
+    transition: rotate 0.15s;
+  }
+
+  /* Раскрывающаяся строка: шеврон поворачивается вниз, под строкой — панель. */
+  .ds-row[aria-expanded='true'] .ds-chevron {
+    rotate: 90deg;
+  }
+
+  .ds-row[data-highlight] :is(.ds-row-title, .ds-row-value strong) {
+    color: var(--ds-accent);
+  }
+
+  .ds-row-panel {
+    display: grid;
+    justify-items: stretch;
+    padding-bottom: 0.75rem;
+  }
+
+  .ds-row-panel > .ds-segmented {
+    margin-top: 0;
+  }
+
+  .ds-row-panel > .ds-panel-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-inline: 1rem;
   }
 
   .ds-check {

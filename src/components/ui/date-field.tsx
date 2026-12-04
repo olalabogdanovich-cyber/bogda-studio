@@ -73,7 +73,7 @@ export function DateField({
             {label ? `${label} · ${displayVisitDate(iso)}` : displayVisitDate(iso)}
           </span>
         </span>
-        <span className="ds-chevron" style={{ rotate: open ? '90deg' : undefined }}>
+        <span className="ds-chevron">
           <ChevronRightIcon />
         </span>
       </button>

@@ -3,6 +3,7 @@ import { AlertIcon } from '@/components/ui/icons'
 import { EmptyState, LargeTitle, NavBar, Screen } from '@/components/ui/layout'
 import { listClients } from '@/lib/clients/queries'
 import { listServices } from '@/lib/services/queries'
+import { getPayoutPercent } from '@/lib/settings/queries'
 import { getVisit } from '@/lib/visits/queries'
 import { displayVisitDate } from '@/lib/workspace/date'
 import { VisitForm } from '../../visit-form'
@@ -11,7 +12,11 @@ export default async function EditVisitPage({ params }: PageProps<'/visits/[id]/
   const { id } = await params
   const visit = await getVisit(id)
   if (!visit) notFound()
-  const [clients, catalog] = await Promise.all([listClients(), listServices()])
+  const [clients, catalog, defaultPercent] = await Promise.all([
+    listClients(),
+    listServices(),
+    getPayoutPercent(),
+  ])
 
   return (
     <Screen cta={catalog === null ? 'none' : 'standalone'}>
@@ -30,6 +35,7 @@ export default async function EditVisitPage({ params }: PageProps<'/visits/[id]/
           initialDate={displayVisitDate(visit.date)}
           clients={clients}
           catalog={catalog}
+          defaultPercent={defaultPercent}
           edit={{
             revision: visit.revision,
             client:

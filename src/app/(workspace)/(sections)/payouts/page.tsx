@@ -48,7 +48,7 @@ export default async function PayoutsPage({ searchParams }: PageProps<'/payouts'
         value={formatServicePrice(overpaid ? summary.overpaid : summary.outstanding)}
         tone="accent"
       >
-        <Row compact title="Начислено за услуги" value={formatServicePrice(summary.accrued)} />
+        <Row compact title="Моя часть за услуги" value={formatServicePrice(summary.accrued)} />
         <Row
           compact
           title="Получено от работодателя"
@@ -57,8 +57,8 @@ export default async function PayoutsPage({ searchParams }: PageProps<'/payouts'
         <Row compact title="Чаевые" value={formatServicePrice(summary.tips)} />
       </Stat>
       <Footnote>
-        Начисление — процент мастера от стоимости услуг каждого посещения. Для новых посещений
-        сейчас {payoutPercent}%, процент меняется в «Ещё». Чаевые учитываются отдельно.
+        Моя часть — процент от стоимости услуг каждого посещения. Для новых посещений сейчас
+        {payoutPercent}%, процент меняется в «Ещё». Чаевые учитываются отдельно.
       </Footnote>
 
       {payouts.length > 0 ? (
