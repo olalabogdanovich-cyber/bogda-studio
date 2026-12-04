@@ -11,7 +11,7 @@ export function servicesLabel({ firstService, serviceCount }: VisitSummary) {
 
 /**
  * Строка посещения. by="client" — кто пришёл (история, главная),
- * by="date" — когда (карточка клиентки). showDate добавляет дату под суммой.
+ * by="date" — когда (карточка клиентки). Под суммой — время, showDate добавляет к нему дату.
  */
 export function VisitRow({
   visit,
@@ -41,7 +41,7 @@ export function VisitRow({
       }
       subtitle={servicesLabel(visit)}
       value={formatServicePrice(visit.totalInGrosze)}
-      valueNote={showDate ? shortDayLabel(visit.date, today) : undefined}
+      valueNote={showDate ? `${shortDayLabel(visit.date, today)} · ${visit.time}` : visit.time}
     />
   )
 }

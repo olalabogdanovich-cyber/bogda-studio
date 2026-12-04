@@ -9,6 +9,7 @@ import { readClientFields } from '@/lib/clients/fields'
 import { parsePayoutPercent } from '@/lib/payouts/percent'
 import { maxPriceInGrosze, parseServicePrice } from '@/lib/services/catalog'
 import { parseVisitDate } from '@/lib/workspace/date'
+import { parseVisitTime } from '@/lib/workspace/time'
 import { isRecordId } from '@/lib/workspace/id'
 import {
   isTechniqueCategory,
@@ -20,6 +21,7 @@ import {
 export type VisitErrors = Partial<
   Record<
     | 'date'
+    | 'time'
     | 'client'
     | 'clientName'
     | 'clientNote'
@@ -50,6 +52,7 @@ type VisitDraft =
         id: string
         clientId: string | null
         date: string
+        time: string
         totalInGrosze: number
         tipsInGrosze: number
         payoutPercent: number
@@ -101,6 +104,8 @@ async function prepareVisit(
   const dateInput = data.get('date')
   const date = typeof dateInput === 'string' ? parseVisitDate(dateInput) : null
   if (!date) errors.date = 'Введите существующую дату в формате ДД.ММ.ГГГГ.'
+  const time = parseVisitTime(data.get('time'))
+  if (!time) errors.time = 'Укажите время посещения.'
 
   const mode = data.get('clientMode')
   const selectedClient = data.get('clientId')
@@ -157,6 +162,7 @@ async function prepareVisit(
   if (
     Object.values(errors).some(Boolean) ||
     !date ||
+    !time ||
     override === null ||
     tipsInGrosze == null ||
     payoutPercent === null ||
@@ -238,6 +244,7 @@ async function prepareVisit(
       id,
       clientId,
       date: date.toISOString().slice(0, 10),
+      time,
       totalInGrosze,
       tipsInGrosze,
       payoutPercent,
@@ -382,6 +389,7 @@ export async function updateVisit(
         set client_id = case when ${Boolean(newClient)}::boolean
               then (select id from added_client) else ${visit.clientId}::uuid end,
             date = ${visit.date}::date,
+            visit_time = ${visit.time}::time,
             total_in_grosze = ${visit.totalInGrosze},
             tips_in_grosze = ${visit.tipsInGrosze},
             payout_percent = ${visit.payoutPercent},

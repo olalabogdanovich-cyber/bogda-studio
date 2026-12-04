@@ -9,6 +9,8 @@ import type { Technique, TechniqueCategory } from './technique'
 export type VisitSummary = {
   id: string
   date: string
+  /** ЧЧ:ММ */
+  time: string
   clientName: string | null
   clientIsOwn: boolean | null
   totalInGrosze: number
@@ -18,7 +20,7 @@ export type VisitSummary = {
 }
 
 /**
- * Посещения от новых к старым. date — один день (ГГГГ-ММ-ДД), month — месяц (ГГГГ-ММ).
+ * Посещения от новых к старым по дате и времени. date — один день (ГГГГ-ММ-ДД), month — месяц (ГГГГ-ММ).
  */
 export async function listVisits({
   clientId,
@@ -31,6 +33,7 @@ export async function listVisits({
     .select({
       id: visits.id,
       date: visits.date,
+      time: sql<string>`to_char(${visits.time}, 'HH24:MI')`,
       clientName: clients.name,
       clientIsOwn: clients.isOwn,
       totalInGrosze: visits.totalInGrosze,
@@ -55,7 +58,7 @@ export async function listVisits({
         month ? lt(visits.date, `${shiftMonth(month, 1)}-01`) : undefined,
       ),
     )
-    .orderBy(desc(visits.date), desc(visits.createdAt), desc(visits.id))
+    .orderBy(desc(visits.date), desc(visits.time), desc(visits.createdAt), desc(visits.id))
 
   return limit ? query.limit(limit) : query
 }
@@ -119,7 +122,13 @@ export async function lastServicesByClient(): Promise<LastServices> {
     .selectDistinctOn([visits.clientId], { clientId: visits.clientId, visitId: visits.id })
     .from(visits)
     .where(isNotNull(visits.clientId))
-    .orderBy(visits.clientId, desc(visits.date), desc(visits.createdAt), desc(visits.id))
+    .orderBy(
+      visits.clientId,
+      desc(visits.date),
+      desc(visits.time),
+      desc(visits.createdAt),
+      desc(visits.id),
+    )
   if (!latest.length) return {}
 
   const lines = await db

@@ -84,6 +84,7 @@ const clientPage = 8
 export function VisitForm({
   id,
   initialDate,
+  initialTime,
   clients,
   catalog,
   edit,
@@ -93,6 +94,8 @@ export function VisitForm({
 }: {
   id: string
   initialDate: string
+  /** ЧЧ:ММ */
+  initialTime: string
   clients: ClientOption[]
   catalog: CatalogService[]
   edit?: EditValues
@@ -108,7 +111,10 @@ export function VisitForm({
   const [clientMode, setClientMode] = useState<ClientMode>(
     edit && !edit.client ? 'one-off' : 'existing',
   )
-  const [client, setClient] = useState<ClientOption | null>(edit?.client ?? null)
+  // У исправляемого посещения клиентка берётся из списка, чтобы видеть дату её последнего визита.
+  const [client, setClient] = useState<ClientOption | null>(() =>
+    edit?.client ? (clients.find(({ id }) => id === edit.client?.id) ?? edit.client) : null,
+  )
   const [query, setQuery] = useState('')
   const [browsing, setBrowsing] = useState(false)
   const [clientLimit, setClientLimit] = useState(clientPage)
@@ -301,12 +307,13 @@ export function VisitForm({
 
       <Section
         title="Когда"
-        invalid={Boolean(errors.date)}
-        footer={<FieldError id="visit-date-error">{errors.date}</FieldError>}
+        invalid={Boolean(errors.date || errors.time)}
+        footer={<FieldError id="visit-date-error">{errors.date ?? errors.time}</FieldError>}
       >
         <DateField
           initialDate={initialDate}
-          describedBy={errors.date ? 'visit-date-error' : undefined}
+          initialTime={initialTime}
+          describedBy={errors.date || errors.time ? 'visit-date-error' : undefined}
         />
       </Section>
 

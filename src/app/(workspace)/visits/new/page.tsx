@@ -7,6 +7,7 @@ import { getPayoutPercent } from '@/lib/settings/queries'
 import { listTechniques } from '@/lib/techniques/queries'
 import { lastServicesByClient } from '@/lib/visits/queries'
 import { workspaceDate } from '@/lib/workspace/date'
+import { workspaceTime } from '@/lib/workspace/time'
 import { VisitForm } from '../visit-form'
 
 export default async function NewVisitPage({ searchParams }: PageProps<'/visits/new'>) {
@@ -35,6 +36,7 @@ export default async function NewVisitPage({ searchParams }: PageProps<'/visits/
         <VisitForm
           id={crypto.randomUUID()}
           initialDate={workspaceDate().numeric}
+          initialTime={workspaceTime()}
           clients={clients}
           catalog={catalog}
           lastServices={lastServices}

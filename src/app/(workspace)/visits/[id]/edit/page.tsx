@@ -7,6 +7,7 @@ import { getPayoutPercent } from '@/lib/settings/queries'
 import { listTechniques } from '@/lib/techniques/queries'
 import { getVisit } from '@/lib/visits/queries'
 import { displayVisitDate } from '@/lib/workspace/date'
+import { shortTime } from '@/lib/workspace/time'
 import { VisitForm } from '../../visit-form'
 
 export default async function EditVisitPage({ params }: PageProps<'/visits/[id]/edit'>) {
@@ -35,6 +36,7 @@ export default async function EditVisitPage({ params }: PageProps<'/visits/[id]/
           key={`${visit.id}-${visit.revision}`}
           id={visit.id}
           initialDate={displayVisitDate(visit.date)}
+          initialTime={shortTime(visit.time)}
           clients={clients}
           catalog={catalog}
           defaultPercent={defaultPercent}

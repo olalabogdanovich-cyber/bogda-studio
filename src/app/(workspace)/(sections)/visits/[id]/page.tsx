@@ -9,6 +9,7 @@ import { formatServicePrice } from '@/lib/services/catalog'
 import { getVisit } from '@/lib/visits/queries'
 import { techniqueCategoryLabel } from '@/lib/visits/technique'
 import { dayMonthLabel, weekdayLabel, workspaceDate } from '@/lib/workspace/date'
+import { shortTime } from '@/lib/workspace/time'
 import { DeleteVisitForm } from './delete-visit-form'
 
 export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
@@ -34,7 +35,11 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
         }
       />
 
-      <LargeTitle eyebrow="Посещение" title={date} subtitle={weekdayLabel(visit.date)} />
+      <LargeTitle
+        eyebrow="Посещение"
+        title={date}
+        subtitle={`${weekdayLabel(visit.date)}, ${shortTime(visit.time)}`}
+      />
 
       <Stat
         label="Стоимость услуг"
@@ -105,7 +110,7 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
         id={visit.id}
         revision={visit.revision}
         month={visit.date.slice(0, 7)}
-        description={`${date} — ${visit.clientName ?? 'разовый визит'}`}
+        description={`${date}, ${shortTime(visit.time)} — ${visit.clientName ?? 'разовый визит'}`}
       />
     </Screen>
   )

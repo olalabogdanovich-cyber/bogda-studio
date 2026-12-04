@@ -9,6 +9,7 @@ import {
   pgTable,
   primaryKey,
   text,
+  time,
   timestamp,
   uuid,
   varchar,
@@ -108,6 +109,8 @@ export const visits = pgTable(
     id: uuid('id').primaryKey(),
     clientId: uuid('client_id').references(() => clients.id),
     date: date('date', { mode: 'string' }).notNull(),
+    // Время начала посещения по Варшаве, ЧЧ:ММ:СС с шагом 20 минут. Порядок посещений одного дня.
+    time: time('visit_time').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     totalInGrosze: integer('total_in_grosze').notNull(),
     tipsInGrosze: integer('tips_in_grosze').notNull().default(0),
@@ -116,8 +119,14 @@ export const visits = pgTable(
     payoutPercent: integer('payout_percent').notNull().default(defaultPayoutPercent),
   },
   (table) => [
-    index('visits_recent_idx').on(table.date, table.createdAt, table.id),
-    index('visits_client_recent_idx').on(table.clientId, table.date, table.createdAt, table.id),
+    index('visits_recent_idx').on(table.date, table.time, table.createdAt, table.id),
+    index('visits_client_recent_idx').on(
+      table.clientId,
+      table.date,
+      table.time,
+      table.createdAt,
+      table.id,
+    ),
     check('visits_total_nonnegative', sql`${table.totalInGrosze} >= 0`),
     check('visits_tips_nonnegative', sql`${table.tipsInGrosze} >= 0`),
     check('visits_payout_percent_valid', sql`${table.payoutPercent} between 0 and 100`),

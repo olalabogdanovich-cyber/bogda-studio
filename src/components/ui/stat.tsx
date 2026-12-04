@@ -83,3 +83,15 @@ export function MonthSummary({
 export function SectionLink({ href, children }: { href: string; children: ReactNode }) {
   return <Link href={href}>{children}</Link>
 }
+
+/** Изменение к прошлому периоду: «↑ 12% к ноябрю». Без базы для сравнения не показывается. */
+export function TrendNote({ percent, against }: { percent: number | null; against: string }) {
+  if (percent === null) return null
+  const direction = percent > 0 ? 'up' : percent < 0 ? 'down' : 'flat'
+  const arrow = direction === 'up' ? '↑' : direction === 'down' ? '↓' : '→'
+  return (
+    <span className="ds-trend" data-direction={direction}>
+      {arrow} {Math.abs(percent)}% {against}
+    </span>
+  )
+}

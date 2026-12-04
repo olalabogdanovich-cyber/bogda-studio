@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { BarChart } from '@/components/ui/bar-chart'
 import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { CheckList, ChoiceList, Segmented, Stepper } from '@/components/ui/controls'
@@ -8,6 +9,7 @@ import { DateField, MonthField } from '@/components/ui/date-field'
 import { ExpandableRow } from '@/components/ui/expandable-row'
 import { PlusIcon } from '@/components/ui/icons'
 import { Section } from '@/components/ui/layout'
+import { TrendNote } from '@/components/ui/stat'
 import { Row } from '@/components/ui/row'
 import { Sheet } from '@/components/ui/sheet'
 import { ThemeSwitch } from '@/components/ui/theme'
@@ -25,6 +27,15 @@ const choices = [
   ['extras', 'Дополнительные услуги'],
 ] as const
 
+const demoMonths = [
+  ['июл', 820, 90],
+  ['авг', 640, 60],
+  ['сен', 910, 120],
+  ['окт', 1040, 110],
+  ['ноя', 980, 140],
+  ['дек', 1120, 160],
+] as const
+
 /** Интерактивные компоненты витрины: состояние живёт только на этой странице. */
 export function InteractiveDemos() {
   const [mode, setMode] = useState<(typeof modes)[number][0]>('one')
@@ -32,6 +43,7 @@ export function InteractiveDemos() {
   const [quantity, setQuantity] = useState(1)
   const [removed, setRemoved] = useState(false)
   const [share, setShare] = useState(40)
+  const [month, setMonth] = useState('дек')
   const [layers, setLayers] = useState<string[]>(['base', 'color', 'top'])
   const sheet = useRef<HTMLDialogElement>(null)
 
@@ -51,6 +63,28 @@ export function InteractiveDemos() {
           value={choice}
           options={choices}
           onChange={setChoice}
+        />
+      </Section>
+
+      <Section title="График">
+        <BarChart
+          label="Пример: доход по месяцам"
+          series={['Моя часть', 'Чаевые']}
+          selected={month}
+          onSelect={setMonth}
+          formatValue={(value) => `${value} zł`}
+          bars={demoMonths.map(([label, mine, tips]) => ({
+            key: label,
+            label,
+            values: [mine, tips],
+            description: `${label}: моя часть ${mine} zł, чаевые ${tips} zł`,
+          }))}
+        />
+        <div className="ds-divider" />
+        <Row
+          compact
+          title="Декабрь 2026"
+          value={<TrendNote percent={12} against="к ноябрю" />}
         />
       </Section>
 
@@ -117,6 +151,15 @@ export function InteractiveDemos() {
             />
           </div>
         </ExpandableRow>
+      </Section>
+
+      <Section title="Дата и время">
+        <DateField
+          initialDate={workspaceDate().numeric}
+          initialTime="14:20"
+          name="demo-datetime"
+          timeName="demo-time"
+        />
       </Section>
 
       <Section title="Дата и месяц">

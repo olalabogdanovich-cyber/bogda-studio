@@ -26,6 +26,8 @@
   --ds-segment-on: #ffffff;
   --ds-own: #8a5a10;
   --ds-own-soft: #f5e6c8;
+  --ds-chart-1: #9b3b63;
+  --ds-chart-2: #3a6fd8;
 
   --ds-radius-card: 1rem;
   --ds-radius-control: 0.875rem;
@@ -56,6 +58,8 @@
   --ds-segment-on: #4d3740;
   --ds-own: #f0c879;
   --ds-own-soft: #3b2f1a;
+  --ds-chart-1: #d4729b;
+  --ds-chart-2: #6a9cec;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -80,6 +84,8 @@
     --ds-segment-on: #4d3740;
     --ds-own: #f0c879;
     --ds-own-soft: #3b2f1a;
+    --ds-chart-1: #d4729b;
+    --ds-chart-2: #6a9cec;
   }
 }
 
@@ -1063,6 +1069,7 @@ html:has(.ds-sheet[open]) {
     font-weight: 600;
   }
 
+  .ds-calendar-time,
   .ds-calendar-manual {
     display: flex;
     align-items: center;
@@ -1071,6 +1078,228 @@ html:has(.ds-sheet[open]) {
     margin-top: 0.5rem;
     border-top: 1px solid var(--ds-line);
     padding: 0.25rem 0.25rem 0;
+  }
+
+  /* Барабан времени: две колонки с привязкой к строке, выбранная строка — на подложке. */
+  .ds-wheel {
+    --ds-wheel-item: 2.25rem;
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-block: 0.25rem;
+  }
+
+  .ds-wheel::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: var(--ds-wheel-item);
+    translate: 0 -50%;
+    border-radius: 0.625rem;
+    background: var(--ds-accent-soft);
+  }
+
+  .ds-wheel-column {
+    position: relative;
+    width: 2.75rem;
+    height: calc(var(--ds-wheel-item) * 3);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    padding-block: var(--ds-wheel-item);
+    border-radius: 0.625rem;
+    mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+    cursor: grab;
+    user-select: none;
+  }
+
+  .ds-wheel-column[data-dragging] {
+    scroll-snap-type: none;
+    cursor: grabbing;
+  }
+
+  .ds-wheel-column::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ds-wheel-column:focus-visible {
+    outline: 2px solid var(--ds-accent);
+    outline-offset: -2px;
+    mask-image: none;
+  }
+
+  .ds-wheel-item {
+    display: grid;
+    height: var(--ds-wheel-item);
+    place-items: center;
+    scroll-snap-align: center;
+    color: var(--ds-text-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-wheel-item[aria-selected='true'] {
+    color: var(--ds-accent);
+    font-weight: 600;
+  }
+
+  .ds-wheel-colon {
+    position: relative;
+    color: var(--ds-accent);
+    font-weight: 600;
+  }
+
+  /* ── Столбиковый график ──────────────────────────────── */
+
+  .ds-chart {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem 0.75rem;
+  }
+
+  .ds-chart-plot {
+    --ds-chart-tip: 1.125rem;
+    --ds-chart-label: 1.375rem;
+    position: relative;
+    height: 11rem;
+  }
+
+  /* Одна линия шкалы с круглым значением и основание — тонкие, сплошные, тихие. */
+  .ds-chart-grid {
+    position: absolute;
+    top: var(--ds-chart-tip);
+    right: 0;
+    bottom: var(--ds-chart-label);
+    left: 0;
+    border-top: 1px solid var(--ds-line);
+    border-bottom: 1px solid var(--ds-line);
+    pointer-events: none;
+  }
+
+  .ds-chart-grid span {
+    position: absolute;
+    top: -1.125rem;
+    left: 0;
+    color: var(--ds-text-3);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-chart-bars {
+    position: relative;
+    display: flex;
+    height: 100%;
+  }
+
+  .ds-bar {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    grid-template-rows: var(--ds-chart-tip) 1fr var(--ds-chart-label);
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--ds-text-2);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .ds-bar-tip {
+    color: var(--ds-text);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .ds-bar-area {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  /* Стопка растёт от основания; между частями — 2 px фона, вершина скруглена на 4 px. */
+  .ds-bar-stack {
+    display: flex;
+    width: min(1.5rem, 64%);
+    flex-direction: column;
+    gap: 2px;
+    transition: filter 0.15s;
+  }
+
+  .ds-bar-part {
+    min-height: 2px;
+    background: var(--ds-chart-1);
+  }
+
+  .ds-bar-part[data-series='2'] {
+    background: var(--ds-chart-2);
+  }
+
+  .ds-bar-part:first-child {
+    border-radius: 4px 4px 0 0;
+  }
+
+  .ds-bar-label {
+    align-self: end;
+    font-size: 0.6875rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .ds-bar[aria-pressed='true'] .ds-bar-label {
+    color: var(--ds-text);
+    font-weight: 700;
+  }
+
+  @media (hover: hover) {
+    .ds-bar:hover .ds-bar-stack {
+      filter: brightness(1.12);
+    }
+  }
+
+  .ds-bar:focus-visible {
+    outline-offset: -2px;
+    border-radius: 0.5rem;
+  }
+
+  .ds-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    color: var(--ds-text-2);
+    font-size: 0.8125rem;
+  }
+
+  .ds-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .ds-legend i {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 2px;
+    background: var(--ds-chart-1);
+  }
+
+  .ds-legend i[data-series='2'] {
+    background: var(--ds-chart-2);
+  }
+
+  .ds-trend {
+    color: var(--ds-text-2);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .ds-trend[data-direction='up'] {
+    color: var(--ds-accent);
   }
 
   /* ── Знак приложения ──────────────────────────────────── */
