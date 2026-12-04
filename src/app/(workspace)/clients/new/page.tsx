@@ -8,7 +8,7 @@ export default async function NewClientPage() {
   return (
     <Screen cta="standalone">
       <NavBar back={{ href: '/clients', label: 'Отмена', cancel: true }} />
-      <LargeTitle title="Новая клиентка" />
+      <LargeTitle title="Новый клиент" />
       <ClientForm />
     </Screen>
   )

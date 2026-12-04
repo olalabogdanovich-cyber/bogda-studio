@@ -3,11 +3,17 @@ export type ClientOption = {
   id: string
   name: string
   lastVisit?: string | null
-  /** «Моя клиентка» — иначе клиентка салона. */
+  /** «Мой клиент» — иначе клиент салона. */
   isOwn?: boolean
 }
 
 export const maxClientNameLength = 120
+/** Пометка «Чей клиент». Значение уходит в форму полем clientOwner. */
+export const clientOwnerOptions = [
+  ['salon', 'Клиент салона'],
+  ['own', 'Мой клиент'],
+] as const
+export type ClientOwner = (typeof clientOwnerOptions)[number][0]
 export const maxClientNoteLength = 2000
 
 export function matchingClients<T extends ClientOption>(clients: T[], query: string) {
@@ -18,7 +24,7 @@ export function matchingClients<T extends ClientOption>(clients: T[], query: str
 export function readClientFields(data: FormData) {
   const rawName = data.get('clientName')
   const rawNote = data.get('clientNote')
-  // «own» — моя клиентка; без поля (например, из формы посещения) — клиентка салона.
+  // «own» — мой клиент; без поля (например, из формы посещения) — клиент салона.
   const isOwn = data.get('clientOwner') === 'own'
   const name = typeof rawName === 'string' ? rawName.trim() : ''
   const note = typeof rawNote === 'string' ? rawNote.trim() : ''

@@ -88,19 +88,19 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
         ))}
       </Section>
 
-      <Section title="Клиентка">
+      <Section title="Клиент">
         {visit.clientId && visit.clientName ? (
           <Row
             href={`/clients/${visit.clientId}`}
             leading={<Avatar name={visit.clientName} own={visit.clientIsOwn} />}
             title={visit.clientName}
-            subtitle={visit.clientIsOwn ? 'Моя клиентка' : 'Клиентка салона'}
+            subtitle={visit.clientIsOwn ? 'Мой клиент' : 'Клиент салона'}
           />
         ) : (
           <Row
             leading={<Avatar name={null} />}
             title="Разовый визит"
-            subtitle="Без карточки клиентки"
+            subtitle="Без карточки клиента"
           />
         )}
       </Section>

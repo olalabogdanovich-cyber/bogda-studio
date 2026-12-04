@@ -16,6 +16,11 @@ type RowProps = {
   checked?: boolean
   emphasis?: boolean
   compact?: boolean
+  /**
+   * Значение в одной строке с названием, подпись под ними на всю ширину с переносом,
+   * valueNote — мелкая строка снизу. Для строк, где подпись важнее значения.
+   */
+  stacked?: boolean
   selected?: boolean
   disabled?: boolean
   tone?: 'danger' | 'accent'
@@ -39,6 +44,7 @@ export function Row({
   checked,
   emphasis,
   compact,
+  stacked,
   selected,
   disabled,
   tone,
@@ -49,13 +55,22 @@ export function Row({
       {leading}
       {tone ? (
         title
+      ) : stacked ? (
+        <span className="ds-row-main">
+          <span className="ds-row-line">
+            <span className="ds-row-title">{title}</span>
+            {value && <strong className="ds-row-amount">{value}</strong>}
+          </span>
+          {subtitle && <span className="ds-row-sub">{subtitle}</span>}
+          {valueNote && <span className="ds-row-meta">{valueNote}</span>}
+        </span>
       ) : (
         <span className="ds-row-main">
           <span className="ds-row-title">{title}</span>
           {subtitle && <span className="ds-row-sub">{subtitle}</span>}
         </span>
       )}
-      {(value || valueNote) && (
+      {!stacked && (value || valueNote) && (
         <span className="ds-row-value">
           {value && <strong>{value}</strong>}
           {valueNote && <span>{valueNote}</span>}
@@ -79,6 +94,7 @@ export function Row({
     'data-leading': leading ? '' : undefined,
     'data-emphasis': emphasis ? '' : undefined,
     'data-size': compact ? 'compact' : undefined,
+    'data-layout': stacked ? 'stacked' : undefined,
     'data-selected': selected ? '' : undefined,
     'data-tone': tone,
   }
@@ -106,7 +122,7 @@ export function RowIcon({ children }: { children: ReactNode }) {
 }
 
 /**
- * Аватар клиентки с инициалами. own — «моя клиентка», золотистый цвет.
+ * Аватар клиента с инициалами. own — «мой клиент», золотистый цвет.
  * Без имени — пунктирный кружок разового визита.
  */
 export function Avatar({ name, own }: { name: string | null; own?: boolean }) {

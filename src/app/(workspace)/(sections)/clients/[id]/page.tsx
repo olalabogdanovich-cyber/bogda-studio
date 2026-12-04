@@ -32,17 +32,14 @@ export default async function ClientPage({ params }: PageProps<'/clients/[id]'>)
   return (
     <Screen>
       <NavBar
-        back={{ href: '/clients', label: 'Клиентки' }}
+        back={{ href: '/clients', label: 'Клиенты' }}
         action={
           <Button variant="plain" href={`/clients/${client.id}/edit`}>
             Изменить
           </Button>
         }
       />
-      <LargeTitle
-        eyebrow={client.isOwn ? 'Моя клиентка' : 'Клиентка салона'}
-        title={client.name}
-      />
+      <LargeTitle eyebrow={client.isOwn ? 'Мой клиент' : 'Клиент салона'} title={client.name} />
 
       {visits.length > 0 && (
         <Stat
@@ -70,7 +67,7 @@ export default async function ClientPage({ params }: PageProps<'/clients/[id]'>)
         <EmptyState
           icon={<ClockIcon />}
           title="Посещений пока нет"
-          text="Посещения этой клиентки появятся здесь."
+          text="Посещения этого клиента появятся здесь."
           action={
             <Button href="/visits/new" variant="secondary">
               Новое посещение
@@ -84,8 +81,8 @@ export default async function ClientPage({ params }: PageProps<'/clients/[id]'>)
         title="Удалить карточку?"
         message={
           visits.length
-            ? `Карточка «${client.name}» исчезнет из списка клиенток. ${plural(visits.length, visitWords)} останутся в истории как «Разовый визит», суммы и начисления не изменятся.`
-            : `Карточка «${client.name}» исчезнет из списка клиенток.`
+            ? `Карточка «${client.name}» исчезнет из списка клиентов. ${plural(visits.length, visitWords)} останутся в истории как «Разовый визит», суммы и начисления не изменятся.`
+            : `Карточка «${client.name}» исчезнет из списка клиентов.`
         }
         confirmLabel="Удалить"
         action={deleteClient.bind(null, client.id)}

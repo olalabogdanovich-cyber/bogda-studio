@@ -119,7 +119,7 @@ async function prepareVisit(
   } else if (mode === 'existing' && isRecordId(selectedClient)) {
     clientId = selectedClient
   } else if (mode !== 'one-off') {
-    errors.client = 'Выберите клиентку, создайте карточку или отметьте разовый визит.'
+    errors.client = 'Выберите клиента, создайте карточку или отметьте разовый визит.'
   }
 
   const serviceIds = data.getAll('serviceId')
@@ -179,7 +179,7 @@ async function prepareVisit(
       .limit(1)
     if (!client)
       return {
-        errors: { client: 'Карточка недоступна. Выберите клиентку заново.' },
+        errors: { client: 'Карточка недоступна. Выберите клиента заново.' },
       }
   }
 

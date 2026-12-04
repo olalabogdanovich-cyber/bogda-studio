@@ -47,6 +47,24 @@ export function NavBar({
 }
 
 /** Крупный заголовок экрана. Действие раздела стоит справа на одной линии с заголовком. */
+/**
+ * Шапка Главной вместо LargeTitle: иконка приложения «B», название BOGDA и действие справа
+ * (кружок аккаунта) — по одной линии.
+ */
+export function AppHeader({ action }: { action?: ReactNode }) {
+  return (
+    <header className="ds-header ds-app-header">
+      <h1 className="ds-app-title">
+        <span className="ds-app-icon" aria-hidden="true">
+          B
+        </span>
+        BOGDA
+      </h1>
+      {action}
+    </header>
+  )
+}
+
 export function LargeTitle({
   eyebrow,
   title,

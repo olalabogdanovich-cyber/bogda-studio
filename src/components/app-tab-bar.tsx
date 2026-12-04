@@ -26,8 +26,8 @@ import { signOutAction } from '@/lib/auth-actions'
 
 const tabs = [
   { href: '/', label: 'Главная', icon: <HomeIcon size={26} /> },
-  { href: '/clients', label: 'Клиентки', icon: <PersonIcon size={26} /> },
   { href: '/visits', label: 'История', icon: <ClockIcon size={26} /> },
+  { href: '/clients', label: 'Клиенты', icon: <PersonIcon size={26} /> },
 ]
 
 const moreSections = [

@@ -17,10 +17,10 @@ export function ClientList({ clients, today }: { clients: ClientOption[]; today:
       <EmptyState
         icon={<PersonIcon />}
         title="Пока нет карточек"
-        text="Добавьте клиентку здесь или прямо из формы посещения."
+        text="Добавьте клиента здесь или прямо из формы посещения."
         action={
           <Button href="/clients/new" variant="secondary">
-            Добавить клиентку
+            Добавить клиента
           </Button>
         }
       />

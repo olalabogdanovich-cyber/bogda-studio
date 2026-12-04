@@ -15,8 +15,8 @@ export type VisitSummary = {
   clientIsOwn: boolean | null
   totalInGrosze: number
   tipsInGrosze: number
-  firstService: string | null
-  serviceCount: number
+  /** Все услуги по порядку: «Укрепление гелем S, Дизайн × 2». null — без услуг. */
+  services: string | null
 }
 
 /**
@@ -38,13 +38,14 @@ export async function listVisits({
       clientIsOwn: clients.isOwn,
       totalInGrosze: visits.totalInGrosze,
       tipsInGrosze: visits.tipsInGrosze,
-      firstService: sql<string | null>`(
-        select ${visitServices.name} from ${visitServices}
-        where ${visitServices.visitId} = ${visits.id}
-        order by ${visitServices.position} limit 1
-      )`,
-      serviceCount: sql<number>`(
-        select count(*)::int from ${visitServices}
+      services: sql<string | null>`(
+        select string_agg(
+          ${visitServices.name}
+            || case when ${visitServices.quantity} > 1
+              then ' × ' || ${visitServices.quantity} else '' end,
+          ', ' order by ${visitServices.position}
+        )
+        from ${visitServices}
         where ${visitServices.visitId} = ${visits.id}
       )`,
     })
@@ -115,7 +116,7 @@ export type LastServices = Record<
   }
 >
 
-/** Услуги, количество и технологии из последнего посещения каждой клиентки. */
+/** Услуги, количество и технологии из последнего посещения каждого клиента. */
 export async function lastServicesByClient(): Promise<LastServices> {
   await requireSession()
   const latest = await db

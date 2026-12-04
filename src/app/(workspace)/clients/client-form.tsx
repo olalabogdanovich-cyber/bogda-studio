@@ -8,12 +8,12 @@ import { FieldError, FormMessage, TextArea, TextField } from '@/components/ui/fo
 import { BottomAction, Section } from '@/components/ui/layout'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { createClient, updateClient, type ClientErrors } from '@/lib/clients/actions'
-import { maxClientNameLength, maxClientNoteLength } from '@/lib/clients/fields'
-
-const owners = [
-  ['salon', 'Клиентка салона'],
-  ['own', 'Моя клиентка'],
-] as const
+import {
+  clientOwnerOptions,
+  maxClientNameLength,
+  maxClientNoteLength,
+  type ClientOwner,
+} from '@/lib/clients/fields'
 
 /** Новая карточка или исправление существующей (edit). */
 export function ClientForm({
@@ -24,7 +24,7 @@ export function ClientForm({
   const router = useRouter()
   const [name, setName] = useState(edit?.name ?? '')
   const [note, setNote] = useState(edit?.note ?? '')
-  const [owner, setOwner] = useState<'salon' | 'own'>(edit?.isOwn ? 'own' : 'salon')
+  const [owner, setOwner] = useState<ClientOwner>(edit?.isOwn ? 'own' : 'salon')
   const [errors, setErrors] = useState<ClientErrors>({})
   const [saved, setSaved] = useState(false)
 
@@ -66,9 +66,14 @@ export function ClientForm({
         />
       </Section>
 
-      <Section title="Чья клиентка">
+      <Section title="Чей клиент">
         <input type="hidden" name="clientOwner" value={owner} />
-        <Segmented label="Чья клиентка" value={owner} options={owners} onChange={setOwner} />
+        <Segmented
+          label="Чей клиент"
+          value={owner}
+          options={clientOwnerOptions}
+          onChange={setOwner}
+        />
       </Section>
 
       <Section

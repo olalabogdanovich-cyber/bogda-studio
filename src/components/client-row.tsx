@@ -5,12 +5,12 @@ import { rowDayLabel } from '@/lib/workspace/date'
 
 export function lastVisitLabel(lastVisit: string | null | undefined, today: string) {
   return lastVisit
-    ? `Была ${rowDayLabel(lastVisit, today).toLocaleLowerCase('ru')}`
-    : 'Ещё не приходила'
+    ? `Последний визит ${rowDayLabel(lastVisit, today).toLocaleLowerCase('ru')}`
+    : 'Посещений пока нет'
 }
 
 /**
- * Строка клиентки: аватар, имя, последнее посещение. Ссылка на карточку (href)
+ * Строка клиента: аватар, имя, последнее посещение. Ссылка на карточку (href)
  * или выбор на месте (onClick), например в форме посещения.
  */
 export function ClientRow({

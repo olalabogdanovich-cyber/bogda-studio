@@ -1,30 +1,42 @@
+import { auth } from '@/auth'
+import { AccountButton } from '@/components/ui/account'
 import { Button } from '@/components/ui/button'
 import { ClockIcon, PlusIcon, WalletIcon } from '@/components/ui/icons'
-import { BottomAction, EmptyState, LargeTitle, Screen, Section } from '@/components/ui/layout'
+import { AppHeader, BottomAction, EmptyState, Screen, Section } from '@/components/ui/layout'
 import { Row, RowIcon } from '@/components/ui/row'
 import { SectionLink, Stat } from '@/components/ui/stat'
 import { VisitRow } from '@/components/visit-row'
+import { signOutAction } from '@/lib/auth-actions'
 import { employerDebt } from '@/lib/payouts/queries'
 import { formatServicePrice } from '@/lib/services/catalog'
 import { listVisits } from '@/lib/visits/queries'
-import { weekdayLabel, workspaceDate, dayMonthLabel } from '@/lib/workspace/date'
+import { dayMonthLabel, workspaceDate } from '@/lib/workspace/date'
 
 export default async function Home() {
   const today = workspaceDate().iso
-  const [todays, latest, debt] = await Promise.all([
+  const [todays, latest, debt, session] = await Promise.all([
     listVisits({ date: today }),
     listVisits({ limit: 3 }),
     employerDebt(),
+    auth(),
   ])
+  const user = session?.user
   const servicesTotal = todays.reduce((sum, visit) => sum + visit.totalInGrosze, 0)
   const tipsTotal = todays.reduce((sum, visit) => sum + visit.tipsInGrosze, 0)
 
   return (
     <Screen cta="tabbar">
-      <LargeTitle
-        eyebrow="BOGDA"
-        title="Сегодня"
-        subtitle={`${weekdayLabel(today)}, ${dayMonthLabel(today, today)}`}
+      <AppHeader
+        action={
+          user?.email ? (
+            <AccountButton
+              name={user.name ?? null}
+              email={user.email}
+              image={user.image ?? null}
+              signOutAction={signOutAction}
+            />
+          ) : undefined
+        }
       />
 
       <Stat label="Стоимость услуг за день" value={formatServicePrice(servicesTotal)}>
@@ -57,7 +69,8 @@ export default async function Home() {
               <WalletIcon />
             </RowIcon>
           }
-          title={debt.overpaid > BigInt(0) ? 'Переплата' : 'Долг работодателя'}
+          stacked
+          title={debt.overpaid > BigInt(0) ? 'Переплата' : 'Долг'}
           subtitle={
             debt.unpaidSince
               ? `Не оплачено с ${dayMonthLabel(debt.unpaidSince, today)}`

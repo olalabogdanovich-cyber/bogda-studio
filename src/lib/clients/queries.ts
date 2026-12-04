@@ -4,7 +4,7 @@ import { clients, visits } from '@/db/schema'
 import { requireSession } from '@/lib/auth/require-session'
 import { isRecordId } from '@/lib/workspace/id'
 
-/** Клиентки по алфавиту с датой последнего посещения. */
+/** Клиенты по алфавиту с датой последнего посещения. */
 export async function listClients() {
   await requireSession()
   // JOIN, а не подзапрос: в выборке из одной таблицы Drizzle не квалифицирует колонки,

@@ -28,6 +28,9 @@
   --ds-own-soft: #f5e6c8;
   --ds-chart-1: #9b3b63;
   --ds-chart-2: #3a6fd8;
+  /* Цвет иконки приложения: одинаковый в обеих темах. */
+  --ds-brand: #773c53;
+  --ds-on-brand: #fff8f8;
 
   --ds-radius-card: 1rem;
   --ds-radius-control: 0.875rem;
@@ -122,6 +125,38 @@ html:has(.ds-sheet[open]) {
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+  }
+
+  /* Шапка Главной: иконка и название слева, кружок аккаунта справа, по центру строки. */
+  .ds-header.ds-app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .ds-app-title {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  /* Иконка размером с кружок аккаунта, чтобы они стояли на одной линии. */
+  .ds-app-icon {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: none;
+    place-items: center;
+    border-radius: 0.5625rem;
+    background: var(--ds-brand);
+    color: var(--ds-on-brand);
+    font-size: 1.25rem;
+    letter-spacing: 0;
   }
 
   .ds-title-1 {
@@ -407,6 +442,35 @@ html:has(.ds-sheet[open]) {
     font-size: 0.8125rem;
   }
 
+  /* Строка stacked: значение рядом с названием, подпись на всю ширину и с переносом. */
+  .ds-row-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .ds-row-amount {
+    flex: none;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-row[data-layout='stacked'] .ds-row-sub {
+    display: -webkit-box;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .ds-row-meta {
+    color: var(--ds-text-3);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
   .ds-row[data-emphasis] .ds-row-title,
   .ds-row[data-emphasis] .ds-row-value strong {
     font-weight: 700;
@@ -508,6 +572,29 @@ html:has(.ds-sheet[open]) {
     color: var(--ds-accent);
     font-size: 0.9375rem;
     font-weight: 600;
+  }
+
+  .ds-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+  }
+
+  /* Кнопка аккаунта справа от заголовка: кружок размером с IconButton. */
+  .ds-account {
+    flex: none;
+    border: 0;
+    border-radius: var(--ds-radius-pill);
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .ds-account .ds-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 0.875rem;
   }
 
   .ds-avatar[data-tone='own'] {

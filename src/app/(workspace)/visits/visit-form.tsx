@@ -21,7 +21,14 @@ import { BottomAction, Section } from '@/components/ui/layout'
 import { Avatar, Row } from '@/components/ui/row'
 import { Sheet } from '@/components/ui/sheet'
 import { SubmitButton } from '@/components/ui/submit-button'
-import { matchingClients, maxClientNameLength, type ClientOption } from '@/lib/clients/fields'
+import {
+  clientOwnerOptions,
+  matchingClients,
+  maxClientNameLength,
+  maxClientNoteLength,
+  type ClientOption,
+  type ClientOwner,
+} from '@/lib/clients/fields'
 import {
   formatServicePrice,
   parseServicePrice,
@@ -69,7 +76,7 @@ type ClientMode = 'existing' | 'new' | 'one-off'
 
 const clientModes = [
   ['existing', 'Из списка'],
-  ['new', 'Новая'],
+  ['new', 'Новый'],
   ['one-off', 'Разовый визит'],
 ] as const
 
@@ -99,7 +106,7 @@ export function VisitForm({
   clients: ClientOption[]
   catalog: CatalogService[]
   edit?: EditValues
-  /** Услуги прошлого посещения каждой клиентки — только для нового посещения. */
+  /** Услуги прошлого посещения каждого клиента — только для нового посещения. */
   lastServices?: LastServices
   /** Процент мастера по умолчанию: подставляется в новое посещение и стоит первым вариантом. */
   defaultPercent?: number
@@ -111,7 +118,7 @@ export function VisitForm({
   const [clientMode, setClientMode] = useState<ClientMode>(
     edit && !edit.client ? 'one-off' : 'existing',
   )
-  // У исправляемого посещения клиентка берётся из списка, чтобы видеть дату её последнего визита.
+  // У исправляемого посещения клиент берётся из списка, чтобы видеть дату её последнего визита.
   const [client, setClient] = useState<ClientOption | null>(() =>
     edit?.client ? (clients.find(({ id }) => id === edit.client?.id) ?? edit.client) : null,
   )
@@ -132,6 +139,8 @@ export function VisitForm({
     },
   )
   const [clientName, setClientName] = useState('')
+  const [clientOwner, setClientOwner] = useState<ClientOwner>('salon')
+  const [clientNote, setClientNote] = useState('')
   const [items, setItems] = useState<VisitItem[]>(
     () =>
       edit?.items.map((row, key) => ({
@@ -318,7 +327,7 @@ export function VisitForm({
       </Section>
 
       <Section
-        title="Клиентка"
+        title="Клиент"
         invalid={Boolean(errors.client || errors.clientName || errors.clientNote)}
         footer={
           <FieldError id="visit-client-error">
@@ -353,7 +362,7 @@ export function VisitForm({
                   setClient(null)
                   setQuery('')
                 }}
-                label={`Клиентка ${client.name}. Изменить`}
+                label={`Клиент ${client.name}. Изменить`}
               />
             ) : (
               <>
@@ -392,7 +401,7 @@ export function VisitForm({
                 {browsing && !query.trim() && clients.length === 0 && (
                   <div className="ds-card-body">
                     <p className="ds-subhead">
-                      Карточек пока нет. Выберите «Новая» или «Разовый визит».
+                      Карточек пока нет. Выберите «Новый» или «Разовый визит».
                     </p>
                   </div>
                 )}
@@ -402,7 +411,7 @@ export function VisitForm({
                     title={
                       <>
                         <PlusIcon size={20} />
-                        Новая клиентка «{query.trim()}»
+                        Новый клиент «{query.trim()}»
                       </>
                     }
                     onClick={() => {
@@ -418,26 +427,54 @@ export function VisitForm({
         )}
 
         {clientMode === 'new' && (
-          <div className="ds-divider">
-            <TextField
-              id="visit-client-name"
-              name="clientName"
-              placeholder="Имя или псевдоним"
-              maxLength={maxClientNameLength}
-              value={clientName}
-              aria-invalid={Boolean(errors.clientName)}
-              aria-describedby={errors.clientName ? 'visit-client-error' : undefined}
-              onChange={(event) => {
-                setClientName(event.target.value)
-                clearError('clientName')
-              }}
-            />
-          </div>
+          <>
+            <div className="ds-divider">
+              <TextField
+                id="visit-client-name"
+                name="clientName"
+                placeholder="Имя или псевдоним"
+                maxLength={maxClientNameLength}
+                autoComplete="off"
+                value={clientName}
+                aria-invalid={Boolean(errors.clientName)}
+                aria-describedby={errors.clientName ? 'visit-client-error' : undefined}
+                onChange={(event) => {
+                  setClientName(event.target.value)
+                  clearError('clientName')
+                }}
+              />
+            </div>
+            <div className="ds-divider">
+              <input type="hidden" name="clientOwner" value={clientOwner} />
+              <Segmented
+                label="Чей клиент"
+                value={clientOwner}
+                options={clientOwnerOptions}
+                onChange={setClientOwner}
+              />
+            </div>
+            <div className="ds-divider">
+              <TextArea
+                id="visit-client-note"
+                name="clientNote"
+                placeholder="Заметка: предпочтения, аллергии, любимые оттенки"
+                maxLength={maxClientNoteLength}
+                rows={3}
+                value={clientNote}
+                aria-invalid={Boolean(errors.clientNote)}
+                aria-describedby={errors.clientNote ? 'visit-client-error' : undefined}
+                onChange={(event) => {
+                  setClientNote(event.target.value)
+                  clearError('clientNote')
+                }}
+              />
+            </div>
+          </>
         )}
 
         {clientMode === 'one-off' && (
           <div className="ds-divider ds-card-body">
-            <p className="ds-subhead">Посещение попадёт в историю без карточки клиентки.</p>
+            <p className="ds-subhead">Посещение попадёт в историю без карточки клиента.</p>
           </div>
         )}
       </Section>

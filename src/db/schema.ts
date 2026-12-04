@@ -97,7 +97,7 @@ export const clients = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     name: varchar('name', { length: maxClientNameLength }).notNull(),
     note: varchar('note', { length: maxClientNoteLength }),
-    // «Моя клиентка» (true) или «Клиентка салона» (false). Только пометка для мастера.
+    // «Мой клиент» (true) или «Клиент салона» (false). Только пометка для мастера.
     isOwn: boolean('is_own').notNull().default(false),
   },
   (table) => [check('clients_name_not_blank', sql`length(btrim(${table.name})) > 0`)],

@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { AccountButton } from '@/components/ui/account'
 import { BarChart } from '@/components/ui/bar-chart'
 import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
@@ -8,7 +9,7 @@ import { CheckList, ChoiceList, Segmented, Stepper } from '@/components/ui/contr
 import { DateField, MonthField } from '@/components/ui/date-field'
 import { ExpandableRow } from '@/components/ui/expandable-row'
 import { PlusIcon } from '@/components/ui/icons'
-import { Section } from '@/components/ui/layout'
+import { AppHeader, Section } from '@/components/ui/layout'
 import { TrendNote } from '@/components/ui/stat'
 import { Row } from '@/components/ui/row'
 import { Sheet } from '@/components/ui/sheet'
@@ -151,6 +152,19 @@ export function InteractiveDemos() {
             />
           </div>
         </ExpandableRow>
+      </Section>
+
+      <Section title="Шапка Главной и аккаунт">
+        <AppHeader
+          action={
+            <AccountButton
+              name="Богдана Пример"
+              email="bogdana@example.com"
+              image={null}
+              signOutAction={async () => {}}
+            />
+          }
+        />
       </Section>
 
       <Section title="Дата и время">

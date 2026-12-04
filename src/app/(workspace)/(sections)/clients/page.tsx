@@ -11,9 +11,9 @@ export default async function ClientsPage() {
   return (
     <Screen>
       <LargeTitle
-        title="Клиентки"
+        title="Клиенты"
         action={
-          <IconButton label="Добавить клиентку" href="/clients/new">
+          <IconButton label="Добавить клиента" href="/clients/new">
             <PlusIcon />
           </IconButton>
         }

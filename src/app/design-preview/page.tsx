@@ -30,9 +30,10 @@ const swatches = [
   ['--ds-accent', 'Акцент'],
   ['--ds-accent-soft', 'Мягкий акцент'],
   ['--ds-danger', 'Опасное действие'],
-  ['--ds-own-soft', 'Моя клиентка'],
+  ['--ds-own-soft', 'Мой клиент'],
   ['--ds-chart-1', 'График: серия 1'],
   ['--ds-chart-2', 'График: серия 2'],
+  ['--ds-brand', 'Знак приложения'],
 ] as const
 
 /**
@@ -125,7 +126,16 @@ export default async function DesignSystemPage() {
         <Row
           leading={<Avatar name="Зося Новак" own />}
           title="Зося Новак"
-          subtitle="Моя клиентка — золотистый аватар"
+          subtitle="Мой клиент — золотистый аватар"
+        />
+        <Row
+          href="/design-preview"
+          stacked
+          leading={<Avatar name="Мария Лис" />}
+          title="Мария Лис"
+          subtitle="stacked: Укрепление гелем S, Снятие гель-лака, Дизайн × 2 — подпись на всю ширину"
+          value="260,00 zł"
+          valueNote="Сегодня · 14:20"
         />
         <Row leading={<Avatar name={null} />} title="Разовый визит" subtitle="Без карточки" />
         <Row
@@ -190,7 +200,7 @@ export default async function DesignSystemPage() {
 
       <Section title="Текст в карточке">
         <CardText>
-          Заметка клиентки сохраняет переносы строк.{'\n'}Например: любит нюдовые оттенки.
+          Заметка клиента сохраняет переносы строк.{'\n'}Например: любит нюдовые оттенки.
         </CardText>
       </Section>
 
