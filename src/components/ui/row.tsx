@@ -5,6 +5,8 @@ import { CheckIcon, ChevronRightIcon, PersonIcon } from './icons'
 type RowProps = {
   title: ReactNode
   subtitle?: ReactNode
+  /** Только для stacked: подпись из нескольких строк, каждая в одну строку на всю ширину. */
+  subtitleLines?: ReactNode[]
   leading?: ReactNode
   value?: ReactNode
   valueNote?: ReactNode
@@ -17,8 +19,8 @@ type RowProps = {
   emphasis?: boolean
   compact?: boolean
   /**
-   * Значение в одной строке с названием, подпись под ними на всю ширину с переносом,
-   * valueNote — мелкая строка снизу. Для строк, где подпись важнее значения.
+   * Значение в одной строке с названием, подпись под ними на всю ширину (subtitle или
+   * subtitleLines — каждая строка в одну строку), valueNote — мелкая строка снизу.
    */
   stacked?: boolean
   selected?: boolean
@@ -35,6 +37,7 @@ type RowProps = {
 export function Row({
   title,
   subtitle,
+  subtitleLines,
   leading,
   value,
   valueNote,
@@ -62,6 +65,11 @@ export function Row({
             {value && <strong className="ds-row-amount">{value}</strong>}
           </span>
           {subtitle && <span className="ds-row-sub">{subtitle}</span>}
+          {subtitleLines?.map((line, index) => (
+            <span key={index} className="ds-row-sub">
+              {line}
+            </span>
+          ))}
           {valueNote && <span className="ds-row-meta">{valueNote}</span>}
         </span>
       ) : (

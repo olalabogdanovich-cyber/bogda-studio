@@ -442,7 +442,7 @@ html:has(.ds-sheet[open]) {
     font-size: 0.8125rem;
   }
 
-  /* Строка stacked: значение рядом с названием, подпись на всю ширину и с переносом. */
+  /* Строка stacked: значение рядом с названием, подпись в одну строку на всю ширину. */
   .ds-row-line {
     display: flex;
     align-items: baseline;
@@ -455,14 +455,6 @@ html:has(.ds-sheet[open]) {
     flex: none;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-  }
-
-  .ds-row[data-layout='stacked'] .ds-row-sub {
-    display: -webkit-box;
-    overflow-wrap: anywhere;
-    white-space: normal;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
   }
 
   .ds-row-meta {

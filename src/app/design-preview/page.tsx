@@ -132,8 +132,8 @@ export default async function DesignSystemPage() {
           href="/design-preview"
           stacked
           leading={<Avatar name="Мария Лис" />}
-          title="Мария Лис"
-          subtitle="stacked: Укрепление гелем S, Снятие гель-лака, Дизайн × 2 — подпись на всю ширину"
+          title="Мария Лис · stacked"
+          subtitleLines={['Укрепление гелем S', 'и ещё 2']}
           value="260,00 zł"
           valueNote="Сегодня · 14:20"
         />

@@ -4,13 +4,16 @@ import { formatServicePrice } from '@/lib/services/catalog'
 import type { VisitSummary } from '@/lib/visits/queries'
 import { rowDayLabel, shortDayLabel } from '@/lib/workspace/date'
 
-export function servicesLabel({ services }: VisitSummary) {
-  return services ?? 'Без услуг'
+/** Не больше двух строк: одна или две услуги — как есть, больше — первая и «и ещё N». */
+export function serviceLines({ services, serviceCount }: VisitSummary) {
+  if (!serviceCount) return ['Без услуг']
+  if (serviceCount <= 2) return services
+  return [services[0], `и ещё ${serviceCount - 1}`]
 }
 
 /**
  * Строка посещения. by="client" — кто пришёл (история, главная),
- * by="date" — когда (карточка клиента). Услуги видны полностью на всю ширину строки,
+ * by="date" — когда (карточка клиента). Имя и сумма, под ними до двух строк услуг,
  * снизу мелко — время, showDate добавляет к нему день.
  */
 export function VisitRow({
@@ -40,7 +43,7 @@ export function VisitRow({
         by === 'client' ? (visit.clientName ?? 'Разовый визит') : rowDayLabel(visit.date, today)
       }
       stacked
-      subtitle={servicesLabel(visit)}
+      subtitleLines={serviceLines(visit)}
       value={formatServicePrice(visit.totalInGrosze)}
       valueNote={showDate ? `${shortDayLabel(visit.date, today)} · ${visit.time}` : visit.time}
     />
