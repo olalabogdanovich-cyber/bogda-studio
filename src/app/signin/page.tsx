@@ -1,7 +1,7 @@
 import { signIn } from '@/auth'
 import { ActivityForm } from '@/components/activity'
 import { FormMessage, Hint } from '@/components/ui/form'
-import { Card, Screen } from '@/components/ui/layout'
+import { BrandWordmark, Card, Screen } from '@/components/ui/layout'
 import { SubmitButton } from '@/components/ui/submit-button'
 
 const errors: Record<string, string> = {
@@ -26,7 +26,9 @@ export default async function SignInPage({ searchParams }: PageProps<'/signin'>)
       <Card>
         <div className="grid gap-6 p-6 text-center">
           <div className="grid gap-2">
-            <h1 className="ds-wordmark">BOGDA</h1>
+            <h1 className="ds-wordmark">
+              <BrandWordmark />
+            </h1>
             <p className="ds-subhead">Приватная CRM для nail-студии</p>
           </div>
           <ActivityForm

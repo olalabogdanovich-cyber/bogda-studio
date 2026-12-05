@@ -8,14 +8,21 @@ export function Segmented<T extends string>({
   value,
   options,
   onChange,
+  glass,
 }: {
   label: string
   value: T
   options: readonly (readonly [T, string])[]
   onChange: (value: T) => void
+  glass?: boolean
 }) {
   return (
-    <div className="ds-segmented" role="group" aria-label={label}>
+    <div
+      className="ds-segmented"
+      role="group"
+      aria-label={label}
+      data-glass={glass || undefined}
+    >
       {options.map(([option, text]) => (
         <button
           key={option}

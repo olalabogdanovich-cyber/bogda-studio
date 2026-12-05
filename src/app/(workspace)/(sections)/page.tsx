@@ -84,7 +84,6 @@ export default async function Home() {
         />
         <Row
           href="/payouts"
-          stacked
           title={overpaid ? 'Переплата' : 'Задолженность работодателя'}
           subtitle={
             debt.unpaidSince

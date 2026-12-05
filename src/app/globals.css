@@ -17,7 +17,7 @@
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--ds-body-font, var(--font-sans));
 }
 
 /* Индикатор серверного действия, см. components/activity.tsx */

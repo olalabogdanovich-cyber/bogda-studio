@@ -11,6 +11,7 @@ function Svg({ size = 24, children }: { size?: number; children: ReactNode }) {
       fill="none"
       stroke="currentColor"
       strokeWidth={1.75}
+      className="ds-icon"
       strokeLinecap="round"
       strokeLinejoin="round"
     >

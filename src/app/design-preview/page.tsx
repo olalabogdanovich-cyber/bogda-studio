@@ -22,13 +22,14 @@ export const metadata = { title: 'BOGDA · библиотека компонен
 
 const swatches = [
   ['--ds-bg', 'Фон экрана'],
-  ['--ds-surface', 'Карточка'],
+  ['--ds-surface', 'Вторичная поверхность'],
   ['--ds-surface-2', 'Поле, нажатие'],
   ['--ds-text', 'Текст'],
   ['--ds-text-2', 'Подпись'],
   ['--ds-text-3', 'Плейсхолдер'],
   ['--ds-accent', 'Акцент'],
   ['--ds-accent-soft', 'Мягкий акцент'],
+  ['--ds-line', 'Разделитель'],
   ['--ds-danger', 'Опасное действие'],
   ['--ds-own-soft', 'Мой клиент'],
   ['--ds-chart-1', 'График: серия 1'],
@@ -112,7 +113,7 @@ export default async function DesignSystemPage() {
         </div>
       </Section>
 
-      <Section title="Строки" aside={<SectionLink href="/">Ссылка в заголовке</SectionLink>}>
+      <Section title="Строки" amount="600,00 zł">
         <Row title="Просто строка" />
         <Row title="С подписью" subtitle="Подпись под названием" value="160,00 zł" />
         <Row
@@ -121,7 +122,7 @@ export default async function DesignSystemPage() {
           title="Анна Ковальчик"
           subtitle="Открывает экран — шеврон"
           value="180,00 zł"
-          valueNote="Сегодня"
+          meta="Сегодня"
         />
         <Row
           leading={<Avatar name="Зося Новак" own />}
@@ -130,12 +131,11 @@ export default async function DesignSystemPage() {
         />
         <Row
           href="/design-preview"
-          stacked
           leading={<Avatar name="Мария Лис" />}
-          title="Мария Лис · stacked"
+          title="Мария Лис"
           subtitleLines={['Укрепление гелем S', 'и ещё 2']}
           value="260,00 zł"
-          valueNote="Сегодня · 14:20"
+          meta="Сегодня · 14:20"
         />
         <Row leading={<Avatar name={null} />} title="Разовый визит" subtitle="Без карточки" />
         <Row
@@ -198,7 +198,7 @@ export default async function DesignSystemPage() {
 
       <InteractiveDemos />
 
-      <Section title="Текст в карточке">
+      <Section title="Текст в карточке" aside={<SectionLink href="/">На главную</SectionLink>}>
         <CardText>
           Заметка клиента сохраняет переносы строк.{'\n'}Например: любит нюдовые оттенки.
         </CardText>

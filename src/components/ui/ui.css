@@ -36,59 +36,127 @@
   --ds-radius-control: 0.875rem;
   --ds-radius-pill: 999px;
   --ds-screen-pad: 1rem;
+  --ds-row-pad: 1rem;
+  --ds-row-gap: 0.75rem;
+  --ds-chevron-size: 1.125rem;
+  --ds-chevron-overhang: 0.25rem;
+  --ds-value-gap: calc(var(--ds-row-gap) + var(--ds-chevron-size) - var(--ds-chevron-overhang));
   --ds-tabbar-h: 3.5rem;
   --ds-cta-h: 4.625rem;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --ds-bg: #160f12;
-  --ds-surface: #231719;
-  --ds-surface-2: #31232a;
-  --ds-text: #f6ebee;
-  --ds-text-2: #c3a8b0;
-  --ds-text-3: #8a6f77;
-  --ds-line: rgb(255 255 255 / 0.08);
-  --ds-accent: #eaa5bf;
-  --ds-accent-pressed: #f4c0d2;
-  --ds-on-accent: #3b0f22;
-  --ds-accent-soft: #3a2029;
-  --ds-danger: #ff7d73;
+  --ds-bg: #351019;
+  --ds-surface: #451d2b;
+  --ds-surface-2: var(--ds-surface);
+  --ds-text: #f2ede7;
+  --ds-text-2: #b99da6;
+  --ds-text-3: var(--ds-text-2);
+  --ds-line: #76505d;
+  --ds-accent: #bfcfda;
+  --ds-accent-pressed: #d3dee6;
+  --ds-on-accent: #201921;
+  --ds-accent-soft: #47303c;
+  --ds-danger: #ffa096;
   --ds-on-danger: #3a0d0a;
-  --ds-shadow: none;
-  --ds-overlay: rgb(0 0 0 / 0.55);
-  --ds-glass: rgb(35 23 25 / 0.8);
-  --ds-segment-on: #4d3740;
+  --ds-card-fill: transparent;
+  --ds-shadow: 0 0 0 transparent;
+  --ds-overlay: rgb(18 4 9 / 0.66);
+  --ds-glass: var(--ds-bg);
+  --ds-tabbar-blur: none;
+  --ds-segment-on: #bfcfda;
+  --ds-segment-text: var(--ds-on-accent);
   --ds-own: #f0c879;
   --ds-own-soft: #3b2f1a;
-  --ds-chart-1: #d4729b;
-  --ds-chart-2: #6a9cec;
+  --ds-chart-1: var(--ds-accent);
+  --ds-chart-2: var(--ds-text-2);
+  --ds-body-font: var(--font-manrope), system-ui, sans-serif;
+  --ds-display-font: var(--font-cormorant), Georgia, serif;
+  --ds-display-weight: 500;
+  --ds-stat-ink: var(--ds-accent);
+  --ds-brand-logo-display: block;
+  --ds-brand-fabric-display: block;
+  --ds-brand-text-display: none;
+  --ds-brand-icon-display: none;
+  --ds-icon-stroke: 1.5;
+  --ds-icon-fill: transparent;
+  --ds-primary-fill: linear-gradient(165deg, rgb(145 178 199 / 0.45), rgb(104 132 153 / 0.42));
+  --ds-primary-fill-pressed: linear-gradient(
+    165deg,
+    rgb(145 178 199 / 0.39),
+    rgb(104 132 153 / 0.33)
+  );
+  --ds-primary-ink: var(--ds-text);
+  --ds-primary-edge:
+    inset 0 0 0 1px rgb(191 207 218 / 0.68), inset 0 9px 16px -12px rgb(242 237 231 / 0.4);
+  --ds-secondary-fill: transparent;
+  --ds-secondary-edge: inset 0 0 0 1px var(--ds-line);
+  --ds-field-fill: rgb(69 29 43 / 0.34);
+  --ds-field-edge: inset 0 -1px 0 var(--ds-line);
+  --ds-field-focus-edge: inset 0 0 0 1px var(--ds-accent);
+  --ds-sheet-fill: var(--ds-surface);
+  --ds-sheet-edge: inset 0 1px 0 var(--ds-line);
 }
 
+/* Те же токены, когда тема следует системе. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
+  :root:not([data-theme]) {
     color-scheme: dark;
-    --ds-bg: #160f12;
-    --ds-surface: #231719;
-    --ds-surface-2: #31232a;
-    --ds-text: #f6ebee;
-    --ds-text-2: #c3a8b0;
-    --ds-text-3: #8a6f77;
-    --ds-line: rgb(255 255 255 / 0.08);
-    --ds-accent: #eaa5bf;
-    --ds-accent-pressed: #f4c0d2;
-    --ds-on-accent: #3b0f22;
-    --ds-accent-soft: #3a2029;
-    --ds-danger: #ff7d73;
+    --ds-bg: #351019;
+    --ds-surface: #451d2b;
+    --ds-surface-2: var(--ds-surface);
+    --ds-text: #f2ede7;
+    --ds-text-2: #b99da6;
+    --ds-text-3: var(--ds-text-2);
+    --ds-line: #76505d;
+    --ds-accent: #bfcfda;
+    --ds-accent-pressed: #d3dee6;
+    --ds-on-accent: #201921;
+    --ds-accent-soft: #47303c;
+    --ds-danger: #ffa096;
     --ds-on-danger: #3a0d0a;
-    --ds-shadow: none;
-    --ds-overlay: rgb(0 0 0 / 0.55);
-    --ds-glass: rgb(35 23 25 / 0.8);
-    --ds-segment-on: #4d3740;
+    --ds-card-fill: transparent;
+    --ds-shadow: 0 0 0 transparent;
+    --ds-overlay: rgb(18 4 9 / 0.66);
+    --ds-glass: var(--ds-bg);
+    --ds-tabbar-blur: none;
+    --ds-segment-on: #bfcfda;
+    --ds-segment-text: var(--ds-on-accent);
     --ds-own: #f0c879;
     --ds-own-soft: #3b2f1a;
-    --ds-chart-1: #d4729b;
-    --ds-chart-2: #6a9cec;
+    --ds-chart-1: var(--ds-accent);
+    --ds-chart-2: var(--ds-text-2);
+    --ds-body-font: var(--font-manrope), system-ui, sans-serif;
+    --ds-display-font: var(--font-cormorant), Georgia, serif;
+    --ds-display-weight: 500;
+    --ds-stat-ink: var(--ds-accent);
+    --ds-brand-logo-display: block;
+    --ds-brand-fabric-display: block;
+    --ds-brand-text-display: none;
+    --ds-brand-icon-display: none;
+    --ds-icon-stroke: 1.5;
+    --ds-icon-fill: transparent;
+    --ds-primary-fill: linear-gradient(
+      165deg,
+      rgb(145 178 199 / 0.45),
+      rgb(104 132 153 / 0.42)
+    );
+    --ds-primary-fill-pressed: linear-gradient(
+      165deg,
+      rgb(145 178 199 / 0.39),
+      rgb(104 132 153 / 0.33)
+    );
+    --ds-primary-ink: var(--ds-text);
+    --ds-primary-edge:
+      inset 0 0 0 1px rgb(191 207 218 / 0.68), inset 0 9px 16px -12px rgb(242 237 231 / 0.4);
+    --ds-secondary-fill: transparent;
+    --ds-secondary-edge: inset 0 0 0 1px var(--ds-line);
+    --ds-field-fill: rgb(69 29 43 / 0.34);
+    --ds-field-edge: inset 0 -1px 0 var(--ds-line);
+    --ds-field-focus-edge: inset 0 0 0 1px var(--ds-accent);
+    --ds-sheet-fill: var(--ds-surface);
+    --ds-sheet-edge: inset 0 1px 0 var(--ds-line);
   }
 }
 
@@ -117,6 +185,10 @@ html:has(.ds-sheet[open]) {
     touch-action: manipulation;
   }
 
+  .ds-icon {
+    stroke-width: var(--ds-icon-stroke, 1.75);
+  }
+
   /* ── Типографика ──────────────────────────────────────── */
 
   .ds-eyebrow {
@@ -129,25 +201,43 @@ html:has(.ds-sheet[open]) {
 
   /* Шапка Главной: иконка и название слева, кружок аккаунта справа, по центру строки. */
   .ds-header.ds-app-header {
+    position: relative;
+    isolation: isolate;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
   }
 
+  .ds-app-header::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    display: var(--ds-brand-fabric-display, none);
+    inset-block-start: -0.75rem;
+    inset-inline-end: calc(-1 * var(--ds-screen-pad));
+    inline-size: min(72%, 18rem);
+    aspect-ratio: 2;
+    background: url('./bogda-fabric.webp') center / contain no-repeat;
+    mask-image: linear-gradient(110deg, transparent, #000 45%);
+    opacity: 0.38;
+    pointer-events: none;
+  }
+
   .ds-app-title {
     display: flex;
     align-items: center;
     gap: 0.625rem;
+    font-family: var(--ds-display-font, inherit);
     font-size: 1.5rem;
-    font-weight: 700;
+    font-weight: var(--ds-display-weight, 700);
     letter-spacing: 0.04em;
     line-height: 1;
   }
 
-  /* Иконка размером с кружок аккаунта, чтобы они стояли на одной линии. */
+  /* Светлый знак сохраняет размер кружка аккаунта. */
   .ds-app-icon {
-    display: grid;
+    display: var(--ds-brand-icon-display, grid);
     width: 2.25rem;
     height: 2.25rem;
     flex: none;
@@ -155,21 +245,25 @@ html:has(.ds-sheet[open]) {
     border-radius: 0.5625rem;
     background: var(--ds-brand);
     color: var(--ds-on-brand);
+    font-family: var(--font-sans);
     font-size: 1.25rem;
+    font-weight: 700;
     letter-spacing: 0;
   }
 
   .ds-title-1 {
     overflow-wrap: anywhere;
+    font-family: var(--ds-display-font, inherit);
     font-size: 2.125rem;
-    font-weight: 700;
+    font-weight: var(--ds-display-weight, 700);
     line-height: 1.1;
     letter-spacing: -0.025em;
   }
 
   .ds-title-2 {
+    font-family: var(--ds-display-font, inherit);
     font-size: 1.375rem;
-    font-weight: 650;
+    font-weight: var(--ds-display-weight, 650);
     line-height: 1.2;
     letter-spacing: -0.015em;
   }
@@ -292,8 +386,9 @@ html:has(.ds-sheet[open]) {
   }
 
   .ds-section-title {
+    font-family: var(--ds-display-font, inherit);
     font-size: 1.25rem;
-    font-weight: 650;
+    font-weight: var(--ds-display-weight, 650);
     letter-spacing: -0.015em;
   }
 
@@ -311,10 +406,15 @@ html:has(.ds-sheet[open]) {
     text-decoration: none;
   }
 
+  .ds-section-head:has(.ds-section-amount) {
+    align-items: center;
+    padding-inline: var(--ds-row-pad) calc(var(--ds-row-pad) + var(--ds-value-gap));
+  }
+
   .ds-card {
     overflow: hidden;
     border-radius: var(--ds-radius-card);
-    background: var(--ds-surface);
+    background: var(--ds-card-fill, var(--ds-surface));
     box-shadow: var(--ds-shadow);
   }
 
@@ -343,10 +443,10 @@ html:has(.ds-sheet[open]) {
     width: 100%;
     min-height: 3.75rem;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--ds-row-gap);
     border: 0;
     background: transparent;
-    padding: 0.625rem 1rem;
+    padding: 0.625rem var(--ds-row-pad);
     color: inherit;
     font: inherit;
     text-align: left;
@@ -429,32 +529,23 @@ html:has(.ds-sheet[open]) {
     flex: none;
     justify-items: end;
     gap: 0.125rem;
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
-  .ds-row-value strong {
-    font-weight: 600;
+  .ds-row-value:last-child {
+    margin-inline-end: var(--ds-value-gap);
   }
 
-  .ds-row-value span {
+  .ds-row-value-note {
     color: var(--ds-text-2);
     font-size: 0.8125rem;
   }
 
-  /* Строка stacked: значение рядом с названием, подпись в одну строку на всю ширину. */
-  .ds-row-line {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem;
-    min-width: 0;
-  }
-
-  .ds-row-amount {
-    flex: none;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
+  .ds-row:has(> .ds-row-value) :is(.ds-row-title, .ds-row-description) {
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .ds-row-meta {
@@ -463,8 +554,7 @@ html:has(.ds-sheet[open]) {
     font-variant-numeric: tabular-nums;
   }
 
-  .ds-row[data-emphasis] .ds-row-title,
-  .ds-row[data-emphasis] .ds-row-value strong {
+  .ds-row[data-emphasis] .ds-row-title {
     font-weight: 700;
   }
 
@@ -487,7 +577,8 @@ html:has(.ds-sheet[open]) {
   .ds-chevron {
     display: grid;
     flex: none;
-    margin-right: -0.25rem;
+    inline-size: var(--ds-chevron-size);
+    margin-inline-end: calc(-1 * var(--ds-chevron-overhang));
     color: var(--ds-text-3);
     transition: rotate 0.15s;
   }
@@ -497,7 +588,7 @@ html:has(.ds-sheet[open]) {
     rotate: 90deg;
   }
 
-  .ds-row[data-highlight] :is(.ds-row-title, .ds-row-value strong) {
+  .ds-row[data-highlight] :is(.ds-row-title, .ds-row-value) {
     color: var(--ds-accent);
   }
 
@@ -605,12 +696,16 @@ html:has(.ds-sheet[open]) {
   .ds-stat {
     display: grid;
     gap: 0.25rem;
-    padding: 1rem 1rem 0.875rem;
+    padding: 1rem var(--ds-row-pad) 0.875rem;
   }
 
   .ds-stat-value {
+    justify-self: end;
+    margin-inline-end: var(--ds-value-gap);
+    color: var(--ds-stat-ink, inherit);
+    font-family: var(--ds-display-font, inherit);
     font-size: 2.125rem;
-    font-weight: 700;
+    font-weight: 400;
     line-height: 1.1;
     letter-spacing: -0.025em;
   }
@@ -644,8 +739,9 @@ html:has(.ds-sheet[open]) {
   }
 
   .ds-split strong {
+    font-family: var(--ds-display-font, inherit);
     font-size: 1.375rem;
-    font-weight: 650;
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.015em;
   }
@@ -714,16 +810,18 @@ html:has(.ds-sheet[open]) {
   }
 
   .ds-button[data-variant='primary'] {
-    background: var(--ds-accent);
-    color: var(--ds-on-accent);
+    background: var(--ds-primary-fill, var(--ds-accent));
+    box-shadow: var(--ds-primary-edge, none);
+    color: var(--ds-primary-ink, var(--ds-on-accent));
   }
 
   .ds-button[data-variant='primary']:active:not(:disabled) {
-    background: var(--ds-accent-pressed);
+    background: var(--ds-primary-fill-pressed, var(--ds-accent-pressed));
   }
 
   .ds-button[data-variant='secondary'] {
-    background: var(--ds-accent-soft);
+    background: var(--ds-secondary-fill, var(--ds-accent-soft));
+    box-shadow: var(--ds-secondary-edge, none);
     color: var(--ds-accent);
   }
 
@@ -749,7 +847,7 @@ html:has(.ds-sheet[open]) {
     place-items: center;
     border: 0;
     border-radius: var(--ds-radius-pill);
-    background: var(--ds-accent-soft);
+    background: var(--ds-icon-fill, var(--ds-accent-soft));
     color: var(--ds-accent);
     cursor: pointer;
   }
@@ -811,8 +909,8 @@ html:has(.ds-sheet[open]) {
     border-top: 1px solid var(--ds-line);
     background: var(--ds-glass);
     padding-bottom: env(safe-area-inset-bottom);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: var(--ds-tabbar-blur, blur(20px) saturate(180%));
+    -webkit-backdrop-filter: var(--ds-tabbar-blur, blur(20px) saturate(180%));
   }
 
   .ds-tabbar ul {
@@ -858,7 +956,8 @@ html:has(.ds-sheet[open]) {
     overflow: auto;
     border: 0;
     border-radius: 1.25rem 1.25rem 0 0;
-    background: var(--ds-bg);
+    background: var(--ds-sheet-fill, var(--ds-bg));
+    box-shadow: var(--ds-sheet-edge, none);
     padding: 0;
     color: var(--ds-text);
   }
@@ -898,7 +997,7 @@ html:has(.ds-sheet[open]) {
     grid-auto-columns: 1fr;
     grid-auto-flow: column;
     margin: 0.75rem 1rem;
-    border-radius: 0.625rem;
+    border-radius: var(--ds-radius-pill);
     background: var(--ds-surface-2);
     padding: 0.125rem;
   }
@@ -906,7 +1005,7 @@ html:has(.ds-sheet[open]) {
   .ds-segmented button {
     min-height: 2.25rem;
     border: 0;
-    border-radius: 0.5rem;
+    border-radius: var(--ds-radius-pill);
     background: transparent;
     padding-inline: 0.125rem;
     color: var(--ds-text);
@@ -920,7 +1019,26 @@ html:has(.ds-sheet[open]) {
   .ds-segmented button[aria-pressed='true'] {
     background: var(--ds-segment-on);
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
+    color: var(--ds-segment-text, var(--ds-text));
     font-weight: 600;
+  }
+
+  .ds-segmented[data-glass] {
+    background: color-mix(in srgb, var(--ds-surface-2) 60%, transparent);
+    box-shadow: inset 0 0 0 1px var(--ds-line);
+    padding: 0.1875rem;
+  }
+
+  .ds-segmented[data-glass] button[aria-pressed='true'] {
+    background: linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--ds-segment-on) 42%, transparent),
+      color-mix(in srgb, var(--ds-segment-on) 16%, transparent)
+    );
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ds-accent) 57%, transparent),
+      inset 0 5px 9px -7px rgb(255 255 255 / 0.5);
+    color: var(--ds-text);
   }
 
   /* ── Поля формы ───────────────────────────────────────── */
@@ -932,6 +1050,7 @@ html:has(.ds-sheet[open]) {
     min-height: 3.25rem;
     align-items: center;
     gap: 0.75rem;
+    background-color: var(--ds-field-fill, transparent);
     padding: 0.25rem 1rem;
     transition: background-color 0.15s;
   }
@@ -939,6 +1058,7 @@ html:has(.ds-sheet[open]) {
   .ds-field:focus-within,
   .ds-input-row:focus-within {
     background: color-mix(in srgb, var(--ds-accent-soft) 45%, var(--ds-surface));
+    box-shadow: var(--ds-field-focus-edge, none);
   }
 
   .ds-field > label {
@@ -968,6 +1088,8 @@ html:has(.ds-sheet[open]) {
     min-height: 3.25rem;
     align-items: center;
     gap: 0.5rem;
+    background-color: var(--ds-field-fill, transparent);
+    box-shadow: var(--ds-field-edge, none);
     padding-inline: 1rem;
     color: var(--ds-text-3);
   }
@@ -1289,7 +1411,7 @@ html:has(.ds-sheet[open]) {
   .ds-bar-tip {
     color: var(--ds-text);
     font-size: 0.6875rem;
-    font-weight: 600;
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     text-align: center;
@@ -1384,10 +1506,28 @@ html:has(.ds-sheet[open]) {
 
   /* ── Знак приложения ──────────────────────────────────── */
 
+  .ds-brand-text {
+    display: var(--ds-brand-text-display, inline);
+  }
+
+  .ds-brand-logo {
+    display: var(--ds-brand-logo-display, none);
+    width: var(--ds-brand-logo-width, 7.5rem);
+    max-width: 100%;
+    aspect-ratio: 1854 / 458;
+    background: currentColor;
+    mask: url('./BOGDA.svg') center / contain no-repeat;
+  }
+
   .ds-wordmark {
+    --ds-brand-logo-width: 11rem;
     font-size: 2rem;
     font-weight: 700;
     letter-spacing: 0.14em;
+  }
+
+  .ds-wordmark .ds-brand-logo {
+    margin-inline: auto;
   }
 }
 

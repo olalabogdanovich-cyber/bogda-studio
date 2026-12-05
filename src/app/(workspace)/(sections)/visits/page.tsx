@@ -59,7 +59,7 @@ export default async function HistoryPage({ searchParams }: PageProps<'/visits'>
           <Section
             key={date}
             title={dayLabel(date, today)}
-            aside={formatServicePrice(sum(list, 'totalInGrosze'))}
+            amount={formatServicePrice(sum(list, 'totalInGrosze'))}
           >
             {list.map((visit) => (
               <VisitRow key={visit.id} visit={visit} today={today} />

@@ -61,7 +61,6 @@ export default async function PayoutsPage({ searchParams }: PageProps<'/payouts'
         <Row
           title={overpaid ? 'Переплата' : 'Задолженность работодателя'}
           subtitle={`На ${displayVisitDate(period.end)}`}
-          stacked
           value={formatServicePrice(overpaid ? debt.overpaid : debt.outstanding)}
         />
       </Section>

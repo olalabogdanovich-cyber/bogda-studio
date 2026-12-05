@@ -51,6 +51,15 @@ export function NavBar({
  * Шапка Главной вместо LargeTitle: иконка приложения «B», название BOGDA и действие справа
  * (кружок аккаунта) — по одной линии.
  */
+export function BrandWordmark() {
+  return (
+    <>
+      <span className="ds-brand-text">BOGDA</span>
+      <span className="ds-brand-logo" role="img" aria-label="BOGDA" />
+    </>
+  )
+}
+
 export function AppHeader({ action }: { action?: ReactNode }) {
   return (
     <header className="ds-header ds-app-header">
@@ -58,7 +67,7 @@ export function AppHeader({ action }: { action?: ReactNode }) {
         <span className="ds-app-icon" aria-hidden="true">
           B
         </span>
-        BOGDA
+        <BrandWordmark />
       </div>
       {action}
     </header>
@@ -92,6 +101,7 @@ export function LargeTitle({
 export function Section({
   title,
   aside,
+  amount,
   id,
   invalid,
   footer,
@@ -99,6 +109,7 @@ export function Section({
 }: {
   title?: string
   aside?: ReactNode
+  amount?: string
   id?: string
   invalid?: boolean
   footer?: ReactNode
@@ -110,6 +121,7 @@ export function Section({
         <div className="ds-section-head">
           <h2 className="ds-section-title">{title}</h2>
           {aside && <span className="ds-section-aside">{aside}</span>}
+          {amount && <span className="ds-section-aside ds-section-amount">{amount}</span>}
         </div>
       )}
       <Card invalid={invalid}>{children}</Card>

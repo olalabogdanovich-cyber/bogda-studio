@@ -22,6 +22,11 @@ const modes = [
   ['three', 'Третий'],
 ] as const
 
+const periods = [
+  ['week', 'Недели'],
+  ['month', 'Месяцы'],
+] as const
+
 const choices = [
   ['manicure', 'Маникюр'],
   ['pedicure', 'Педикюр'],
@@ -40,6 +45,7 @@ const demoMonths = [
 /** Интерактивные компоненты витрины: состояние живёт только на этой странице. */
 export function InteractiveDemos() {
   const [mode, setMode] = useState<(typeof modes)[number][0]>('one')
+  const [period, setPeriod] = useState<(typeof periods)[number][0]>('week')
   const [choice, setChoice] = useState<(typeof choices)[number][0] | ''>('manicure')
   const [quantity, setQuantity] = useState(1)
   const [removed, setRemoved] = useState(false)
@@ -52,6 +58,13 @@ export function InteractiveDemos() {
     <>
       <Section title="Переключатели">
         <Segmented label="Пример" value={mode} options={modes} onChange={setMode} />
+        <Segmented
+          label="Период графика"
+          value={period}
+          options={periods}
+          onChange={setPeriod}
+          glass
+        />
         <div className="ds-divider">
           <ThemeSwitch />
         </div>

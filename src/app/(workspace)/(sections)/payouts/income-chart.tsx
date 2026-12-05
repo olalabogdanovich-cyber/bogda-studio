@@ -92,7 +92,7 @@ export function IncomeChart({
 
   return (
     <Section title="Динамика заработка">
-      <Segmented label="Период графика" value={unit} options={units} onChange={setUnit} />
+      <Segmented label="Период графика" value={unit} options={units} onChange={setUnit} glass />
       <BarChart
         label={unit === 'month' ? 'Доход по месяцам' : 'Доход по неделям'}
         series={['Моя часть', 'Чаевые']}

@@ -536,7 +536,7 @@ export function VisitForm({
 
       <Section
         title="Услуги"
-        aside={items.length > 0 ? formatServicePrice(subtotal) : undefined}
+        amount={items.length > 0 ? formatServicePrice(subtotal) : undefined}
         invalid={Boolean(errors.services)}
         footer={
           <>

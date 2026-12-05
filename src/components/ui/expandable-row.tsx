@@ -41,7 +41,7 @@ export function ExpandableRow({
         </span>
         {value && (
           <span className="ds-row-value">
-            <strong>{value}</strong>
+            <span>{value}</span>
           </span>
         )}
         <span className="ds-chevron">

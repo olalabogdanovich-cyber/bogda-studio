@@ -63,7 +63,6 @@ export default async function MaterialPage({ searchParams }: PageProps<'/materia
             <Row
               key={id}
               href={`/visits/${id}`}
-              stacked
               title={clientName ?? 'Разовый визит'}
               subtitleLines={[
                 `${displayVisitDate(date)} · ${shortTime(time)}`,

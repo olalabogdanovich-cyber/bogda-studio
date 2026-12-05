@@ -5,8 +5,8 @@ import { CheckIcon, ChevronRightIcon, PersonIcon } from './icons'
 type RowProps = {
   title: ReactNode
   subtitle?: ReactNode
-  /** Только для stacked: подпись из нескольких строк, каждая в одну строку на всю ширину. */
   subtitleLines?: ReactNode[]
+  meta?: ReactNode
   leading?: ReactNode
   value?: ReactNode
   valueNote?: ReactNode
@@ -18,11 +18,6 @@ type RowProps = {
   checked?: boolean
   emphasis?: boolean
   compact?: boolean
-  /**
-   * Значение в одной строке с названием, подпись под ними на всю ширину (subtitle или
-   * subtitleLines — каждая строка в одну строку), valueNote — мелкая строка снизу.
-   */
-  stacked?: boolean
   selected?: boolean
   disabled?: boolean
   tone?: 'danger' | 'accent'
@@ -38,6 +33,7 @@ export function Row({
   title,
   subtitle,
   subtitleLines,
+  meta,
   leading,
   value,
   valueNote,
@@ -47,7 +43,6 @@ export function Row({
   checked,
   emphasis,
   compact,
-  stacked,
   selected,
   disabled,
   tone,
@@ -58,30 +53,22 @@ export function Row({
       {leading}
       {tone ? (
         title
-      ) : stacked ? (
+      ) : (
         <span className="ds-row-main">
-          <span className="ds-row-line">
-            <span className="ds-row-title">{title}</span>
-            {value && <strong className="ds-row-amount">{value}</strong>}
-          </span>
-          {subtitle && <span className="ds-row-sub">{subtitle}</span>}
+          <span className="ds-row-title">{title}</span>
+          {subtitle && <span className="ds-row-sub ds-row-description">{subtitle}</span>}
           {subtitleLines?.map((line, index) => (
             <span key={index} className="ds-row-sub">
               {line}
             </span>
           ))}
-          {valueNote && <span className="ds-row-meta">{valueNote}</span>}
-        </span>
-      ) : (
-        <span className="ds-row-main">
-          <span className="ds-row-title">{title}</span>
-          {subtitle && <span className="ds-row-sub">{subtitle}</span>}
+          {meta && <span className="ds-row-meta">{meta}</span>}
         </span>
       )}
-      {!stacked && (value || valueNote) && (
+      {(value || valueNote) && (
         <span className="ds-row-value">
-          {value && <strong>{value}</strong>}
-          {valueNote && <span>{valueNote}</span>}
+          {value && <span>{value}</span>}
+          {valueNote && <span className="ds-row-value-note">{valueNote}</span>}
         </span>
       )}
       {checked && (
@@ -102,7 +89,6 @@ export function Row({
     'data-leading': leading ? '' : undefined,
     'data-emphasis': emphasis ? '' : undefined,
     'data-size': compact ? 'compact' : undefined,
-    'data-layout': stacked ? 'stacked' : undefined,
     'data-selected': selected ? '' : undefined,
     'data-tone': tone,
   }

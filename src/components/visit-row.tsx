@@ -13,8 +13,8 @@ export function serviceLines({ services, serviceCount }: VisitSummary) {
 
 /**
  * Строка посещения. by="client" — кто пришёл (история, главная),
- * by="date" — когда (карточка клиента). Имя и сумма, под ними до двух строк услуг,
- * снизу мелко — время, showDate добавляет к нему день.
+ * by="date" — когда (карточка клиента). Сумма справа по центру строки.
+ * Под названием до двух строк услуг и время. showDate добавляет к времени день.
  */
 export function VisitRow({
   visit,
@@ -42,10 +42,9 @@ export function VisitRow({
       title={
         by === 'client' ? (visit.clientName ?? 'Разовый визит') : rowDayLabel(visit.date, today)
       }
-      stacked
       subtitleLines={serviceLines(visit)}
       value={formatServicePrice(visit.totalInGrosze)}
-      valueNote={showDate ? `${shortDayLabel(visit.date, today)} · ${visit.time}` : visit.time}
+      meta={showDate ? `${shortDayLabel(visit.date, today)} · ${visit.time}` : visit.time}
     />
   )
 }
