@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { Fragment } from 'react'
 import { Button } from '@/components/ui/button'
-import { CardText, LargeTitle, NavBar, Screen, Section } from '@/components/ui/layout'
+import { GroupText, LargeTitle, NavBar, Screen, Section } from '@/components/ui/layout'
 import { Avatar, Row } from '@/components/ui/row'
 import { Stat } from '@/components/ui/stat'
 import { visitAccrual } from '@/lib/payouts/percent'
@@ -84,7 +84,7 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
             />
             {note && (
               <div className="ds-divider">
-                <CardText>{note}</CardText>
+                <GroupText>{note}</GroupText>
               </div>
             )}
           </Fragment>
@@ -133,7 +133,7 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
           {coatingDefects && <Row title={coatingDefects} />}
           {visit.coatingNote && (
             <div className={coatingDefects ? 'ds-divider' : undefined}>
-              <CardText>{visit.coatingNote}</CardText>
+              <GroupText>{visit.coatingNote}</GroupText>
             </div>
           )}
         </Section>

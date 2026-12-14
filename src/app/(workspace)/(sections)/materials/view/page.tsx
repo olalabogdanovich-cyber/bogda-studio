@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { ClockIcon } from '@/components/ui/icons'
 import {
-  CardText,
+  GroupText,
   EmptyState,
   LargeTitle,
   NavBar,
@@ -50,7 +50,7 @@ export default async function MaterialPage({ searchParams }: PageProps<'/materia
       <LargeTitle title={material.name} />
       {material.note ? (
         <Section title="Комментарий">
-          <CardText>{material.note}</CardText>
+          <GroupText>{material.note}</GroupText>
         </Section>
       ) : !material.archivedAt ? (
         <Section>

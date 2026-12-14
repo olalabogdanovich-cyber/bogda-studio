@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useRef, useState } from 'react'
 import { ActivityForm } from '@/components/activity'
 import { Button } from './button'
-import { Card } from './layout'
+import { Group } from './layout'
 import { Avatar, Row } from './row'
 import { Sheet } from './sheet'
 import { SubmitButton } from './submit-button'
@@ -58,13 +58,13 @@ export function AccountButton({
         <AccountPicture name={label} image={image} />
       </button>
       <Sheet ref={sheet} title="Аккаунт">
-        <Card>
+        <Group>
           <Row
             leading={<AccountPicture name={label} image={image} />}
             title={label}
             subtitle={label === email ? 'Аккаунт Google' : email}
           />
-        </Card>
+        </Group>
         <p className="ds-subhead">
           Чтобы вернуться после выхода, понадобится снова войти через Google.
         </p>

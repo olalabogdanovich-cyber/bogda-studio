@@ -5,7 +5,7 @@ import { ClientRow } from '@/components/client-row'
 import { Button } from '@/components/ui/button'
 import { TextField } from '@/components/ui/form'
 import { PersonIcon, SearchIcon } from '@/components/ui/icons'
-import { Card, EmptyState, Footnote } from '@/components/ui/layout'
+import { Group, EmptyState, Footnote } from '@/components/ui/layout'
 import { matchingClients, type ClientOption } from '@/lib/clients/fields'
 
 export function ClientList({ clients, today }: { clients: ClientOption[]; today: string }) {
@@ -29,7 +29,7 @@ export function ClientList({ clients, today }: { clients: ClientOption[]; today:
 
   return (
     <>
-      <Card>
+      <Group>
         <TextField
           id="clients-search"
           type="search"
@@ -39,10 +39,10 @@ export function ClientList({ clients, today }: { clients: ClientOption[]; today:
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-      </Card>
+      </Group>
       {matches.length > 0 ? (
         <section className="ds-section" aria-label="Список клиенток">
-          <Card>
+          <Group>
             {matches.map((client) => (
               <ClientRow
                 key={client.id}
@@ -51,7 +51,7 @@ export function ClientList({ clients, today }: { clients: ClientOption[]; today:
                 href={`/clients/${client.id}`}
               />
             ))}
-          </Card>
+          </Group>
           <Footnote center>
             {query.trim() ? `Найдено: ${matches.length}` : `Всего: ${clients.length}`}
           </Footnote>

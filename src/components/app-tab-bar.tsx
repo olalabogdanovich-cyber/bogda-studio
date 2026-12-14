@@ -13,11 +13,10 @@ import {
   PercentIcon,
   PersonIcon,
   RefreshIcon,
-  SparkIcon,
   TagIcon,
   WalletIcon,
 } from '@/components/ui/icons'
-import { Card, Footnote } from '@/components/ui/layout'
+import { Footnote, Group } from '@/components/ui/layout'
 import { Row, RowIcon } from '@/components/ui/row'
 import { Sheet } from '@/components/ui/sheet'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -34,7 +33,6 @@ const tabs = [
 const moreSections = [
   { href: '/services', label: 'Услуги и цены', icon: <TagIcon /> },
   { href: '/materials', label: 'Материалы', icon: <TagIcon /> },
-  { href: '/techniques', label: 'Технологии', icon: <SparkIcon /> },
 ]
 
 const isWithin = (pathname: string, href: string) =>
@@ -93,17 +91,17 @@ export function AppTabBar({
       </nav>
 
       <Sheet ref={more} title="Ещё">
-        <Card>
+        <Group>
           {moreSections.map(({ href, label, icon }) => (
             <Row key={href} href={href} leading={<RowIcon>{icon}</RowIcon>} title={label} />
           ))}
-        </Card>
+        </Group>
 
         <section className="ds-section">
           <div className="ds-section-head">
             <h3 className="ds-section-title">Расчёт</h3>
           </div>
-          <Card>
+          <Group>
             <Row
               href="/settings"
               leading={
@@ -115,19 +113,19 @@ export function AppTabBar({
               subtitle="Для новых посещений"
               value={`${payoutPercent}%`}
             />
-          </Card>
+          </Group>
         </section>
 
         <section className="ds-section">
           <div className="ds-section-head">
             <h3 className="ds-section-title">Оформление</h3>
           </div>
-          <Card>
+          <Group>
             <ThemeSwitch />
-          </Card>
+          </Group>
         </section>
 
-        <Card>
+        <Group>
           <Row
             leading={
               <RowIcon>
@@ -150,7 +148,7 @@ export function AppTabBar({
               signOut.current?.showModal()
             }}
           />
-        </Card>
+        </Group>
         <Footnote center>BOGDA · приватная CRM для nail-студии</Footnote>
       </Sheet>
 

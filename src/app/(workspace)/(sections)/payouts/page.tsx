@@ -27,7 +27,11 @@ export default async function PayoutsPage({ searchParams }: PageProps<'/payouts'
       <LargeTitle
         title="Финансы"
         action={
-          <IconButton label="Добавить выплату" href={financeHref(period, '/payouts/new')}>
+          <IconButton
+            variant="glass"
+            label="Добавить выплату"
+            href={financeHref(period, '/payouts/new')}
+          >
             <PlusIcon />
           </IconButton>
         }
@@ -37,6 +41,7 @@ export default async function PayoutsPage({ searchParams }: PageProps<'/payouts'
         label="Общий заработок"
         value={formatServicePrice(summary.total)}
         note={financePeriodTitle(period)}
+        featured
       />
       <IncomeChart weeks={weeks} months={months} />
       <Section title="Показатели за период">

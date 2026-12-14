@@ -5,7 +5,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { ActivityForm } from '@/components/activity'
 import { Button } from './button'
 import { FormMessage } from './form'
-import { Card } from './layout'
+import { Group } from './layout'
 import { Row } from './row'
 import { Sheet } from './sheet'
 import { SubmitButton } from './submit-button'
@@ -37,7 +37,7 @@ export function ConfirmAction({
 
   return (
     <>
-      <Card>
+      <Group>
         <Row
           tone="danger"
           title={label}
@@ -47,7 +47,7 @@ export function ConfirmAction({
             sheet.current?.showModal()
           }}
         />
-      </Card>
+      </Group>
 
       <Sheet ref={sheet} title={title}>
         <p className="ds-subhead">{message}</p>

@@ -14,7 +14,7 @@ export function Segmented<T extends string>({
   value: T
   options: readonly (readonly [T, string])[]
   onChange: (value: T) => void
-  glass?: boolean
+  glass?: boolean | 'accent'
 }) {
   return (
     <div

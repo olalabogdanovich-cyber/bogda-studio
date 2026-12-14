@@ -13,11 +13,11 @@
   --color-accent-soft: var(--ds-accent-soft);
   --color-on-accent: var(--ds-on-accent);
   --color-danger: var(--ds-danger);
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
 }
 
 body {
-  font-family: var(--ds-body-font, var(--font-sans));
+  font-family: var(--font-sans);
 }
 
 /* Индикатор серверного действия, см. components/activity.tsx */

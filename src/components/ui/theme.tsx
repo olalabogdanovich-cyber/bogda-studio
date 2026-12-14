@@ -1,6 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
+import { themeColors } from '@/lib/workspace/theme'
 import { Segmented } from './controls'
 
 /*
@@ -12,7 +13,17 @@ type Theme = 'system' | 'light' | 'dark'
 const storageKey = 'bogda-theme'
 const listeners = new Set<() => void>()
 
-export const themeScript = `try{var t=localStorage.getItem('${storageKey}');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`
+export const themeScript = `try{
+  var t=localStorage.getItem('${storageKey}');
+  if(t==='light'||t==='dark'){
+    document.documentElement.dataset.theme=t;
+    var m=document.createElement('meta');
+    m.name='theme-color';
+    m.content=${JSON.stringify(themeColors)}[t];
+    m.setAttribute('data-bogda-theme-color','');
+    document.head.prepend(m);
+  }
+}catch(e){}`
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
@@ -41,6 +52,25 @@ function readTheme(): Theme {
 function applyTheme(theme: Theme) {
   if (theme === 'system') delete document.documentElement.dataset.theme
   else document.documentElement.dataset.theme = theme
+
+  // Первая запись действует и при поздней вставке системных метаданных Next.
+  const override = document.head.querySelector<HTMLMetaElement>('meta[data-bogda-theme-color]')
+  for (const meta of document.head.querySelectorAll<HTMLMetaElement>(
+    'meta[name="theme-color"][media]',
+  )) {
+    const scheme = theme === 'system' ? (meta.media.includes('dark') ? 'dark' : 'light') : theme
+    meta.content = themeColors[scheme]
+  }
+  if (theme === 'system') {
+    override?.remove()
+    return
+  }
+
+  const meta = override ?? document.createElement('meta')
+  meta.name = 'theme-color'
+  meta.content = themeColors[theme]
+  meta.setAttribute('data-bogda-theme-color', '')
+  if (!override) document.head.prepend(meta)
 }
 
 function setTheme(theme: Theme) {
@@ -62,5 +92,7 @@ const themes = [
 
 export function ThemeSwitch() {
   const theme = useSyncExternalStore(subscribe, readTheme, () => 'system' as const)
-  return <Segmented label="Тема" value={theme} options={themes} onChange={setTheme} />
+  return (
+    <Segmented label="Тема" value={theme} options={themes} onChange={setTheme} glass="accent" />
+  )
 }

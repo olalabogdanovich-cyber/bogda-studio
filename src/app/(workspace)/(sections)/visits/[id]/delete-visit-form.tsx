@@ -5,7 +5,7 @@ import { useRef, useState } from 'react'
 import { ActivityForm } from '@/components/activity'
 import { Button } from '@/components/ui/button'
 import { FormMessage } from '@/components/ui/form'
-import { Card } from '@/components/ui/layout'
+import { Group } from '@/components/ui/layout'
 import { Row } from '@/components/ui/row'
 import { Sheet } from '@/components/ui/sheet'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -30,7 +30,7 @@ export function DeleteVisitForm({
 
   return (
     <>
-      <Card>
+      <Group>
         <Row
           tone="danger"
           title="Удалить посещение"
@@ -40,7 +40,7 @@ export function DeleteVisitForm({
             sheet.current?.showModal()
           }}
         />
-      </Card>
+      </Group>
 
       <Sheet ref={sheet} title="Удалить посещение?">
         <p className="ds-subhead">

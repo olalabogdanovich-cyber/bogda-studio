@@ -29,6 +29,7 @@ export function VisitMaterialFields({
   onChange: () => void
 }) {
   const searchId = useId()
+  const errorId = useId()
   const picker = useRef<HTMLDialogElement>(null)
   const [materials, setMaterials] = useState(initialMaterials ?? [])
   const [category, setCategory] = useState<MaterialCategory>('substrate')
@@ -52,8 +53,10 @@ export function VisitMaterialFields({
     <>
       <Section
         title="Материалы"
+
+        describedBy={error ? errorId : undefined}
         invalid={Boolean(error)}
-        footer={<FieldError>{error}</FieldError>}
+        footer={<FieldError id={errorId}>{error}</FieldError>}
       >
         <input
           type="hidden"

@@ -13,7 +13,7 @@ export default async function ClientsPage() {
       <LargeTitle
         title="Клиенты"
         action={
-          <IconButton label="Добавить клиента" href="/clients/new">
+          <IconButton variant="glass" label="Добавить клиента" href="/clients/new">
             <PlusIcon />
           </IconButton>
         }

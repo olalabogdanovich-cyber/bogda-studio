@@ -14,7 +14,7 @@ export default async function TechniquesPage() {
       <LargeTitle
         title="Технологии"
         action={
-          <IconButton label="Добавить технологию" href="/techniques/new">
+          <IconButton variant="glass" label="Добавить технологию" href="/techniques/new">
             <PlusIcon />
           </IconButton>
         }

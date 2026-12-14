@@ -6,6 +6,7 @@ import { ChevronLeftIcon } from './icons'
  * Экран. cta говорит, что закреплено внизу:
  * tabbar — нижнее меню и главная кнопка над ним, standalone — только главная кнопка (формы),
  * none — ничего (экран входа). По умолчанию только нижнее меню.
+ * Фон с тканью общий для всех экранов.
  */
 export function Screen({
   cta,
@@ -18,6 +19,9 @@ export function Screen({
 }) {
   return (
     <main className="ds-screen" data-cta={cta} data-center={center ? '' : undefined}>
+      <div className="ds-screen-backdrop" aria-hidden="true">
+        <div className="ds-screen-glass" />
+      </div>
       {children}
     </main>
   )
@@ -36,7 +40,7 @@ export function NavBar({
 }) {
   return (
     <div className="ds-navbar">
-      <Link className="ds-navlink" href={back.href} data-cancel={back.cancel ? '' : undefined}>
+      <Link className="ds-navlink" href={back.href}>
         {!back.cancel && <ChevronLeftIcon />}
         {back.label}
       </Link>
@@ -52,21 +56,13 @@ export function NavBar({
  * (кружок аккаунта) — по одной линии.
  */
 export function BrandWordmark() {
-  return (
-    <>
-      <span className="ds-brand-text">BOGDA</span>
-      <span className="ds-brand-logo" role="img" aria-label="BOGDA" />
-    </>
-  )
+  return <span className="ds-brand-logo" role="img" aria-label="BOGDA" />
 }
 
 export function AppHeader({ action }: { action?: ReactNode }) {
   return (
     <header className="ds-header ds-app-header">
       <div className="ds-app-title">
-        <span className="ds-app-icon" aria-hidden="true">
-          B
-        </span>
         <BrandWordmark />
       </div>
       {action}
@@ -97,13 +93,14 @@ export function LargeTitle({
   )
 }
 
-/** Группа: заголовок раздела, справа от него сумма или ссылка, ниже карточка. */
+/** Открытая секция с заголовком и необязательной суммой или действием. */
 export function Section({
   title,
   aside,
   amount,
   id,
   invalid,
+  describedBy,
   footer,
   children,
 }: {
@@ -112,11 +109,12 @@ export function Section({
   amount?: string
   id?: string
   invalid?: boolean
+  describedBy?: string
   footer?: ReactNode
   children: ReactNode
 }) {
   return (
-    <section className="ds-section" id={id}>
+    <section className="ds-section" id={id} aria-label={title} aria-describedby={describedBy}>
       {title && (
         <div className="ds-section-head">
           <h2 className="ds-section-title">{title}</h2>
@@ -124,14 +122,14 @@ export function Section({
           {amount && <span className="ds-section-aside ds-section-amount">{amount}</span>}
         </div>
       )}
-      <Card invalid={invalid}>{children}</Card>
+      <Group invalid={invalid}>{children}</Group>
       {footer}
     </section>
   )
 }
 
-/** Карточка без заголовка. invalid обводит её красным, когда в ней ошибка. */
-export function Card({
+/** Открытая группа без заголовка. invalid выделяет группу с ошибкой. */
+export function Group({
   invalid,
   label,
   children,
@@ -142,7 +140,7 @@ export function Card({
 }) {
   return (
     <div
-      className="ds-card"
+      className="ds-group"
       data-invalid={invalid ? '' : undefined}
       role={label ? 'group' : undefined}
       aria-label={label}
@@ -152,9 +150,9 @@ export function Card({
   )
 }
 
-/** Текст внутри карточки, например заметка. */
-export function CardText({ children }: { children: ReactNode }) {
-  return <div className="ds-card-body ds-prose">{children}</div>
+/** Многострочный текст внутри группы, например заметка. */
+export function GroupText({ children }: { children: ReactNode }) {
+  return <div className="ds-group-body ds-prose">{children}</div>
 }
 
 /** Пустое или недоступное состояние: иконка, заголовок, пояснение и одно действие. */
@@ -170,13 +168,11 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="ds-card">
-      <div className="ds-empty">
-        <span className="ds-row-icon">{icon}</span>
-        <p className="ds-empty-title">{title}</p>
-        {text && <p className="ds-subhead">{text}</p>}
-        {action}
-      </div>
+    <div className="ds-empty">
+      <span className="ds-row-icon">{icon}</span>
+      <p className="ds-empty-title">{title}</p>
+      {text && <p className="ds-subhead">{text}</p>}
+      {action}
     </div>
   )
 }

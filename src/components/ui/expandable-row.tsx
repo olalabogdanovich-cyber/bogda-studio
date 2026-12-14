@@ -12,6 +12,7 @@ export function ExpandableRow({
   subtitle,
   value,
   highlight,
+  describedBy,
   defaultOpen = false,
   children,
 }: {
@@ -19,6 +20,7 @@ export function ExpandableRow({
   subtitle?: ReactNode
   value?: ReactNode
   highlight?: boolean
+  describedBy?: string
   defaultOpen?: boolean
   children: ReactNode
 }) {
@@ -32,6 +34,7 @@ export function ExpandableRow({
         className="ds-row"
         aria-expanded={open}
         aria-controls={panelId}
+        aria-describedby={describedBy}
         data-highlight={highlight ? '' : undefined}
         onClick={() => setOpen((current) => !current)}
       >

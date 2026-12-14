@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from 'next'
-import { Cormorant_Garamond, Geist, Manrope } from 'next/font/google'
+import { Bodoni_Moda, Cormorant_Garamond, Manrope } from 'next/font/google'
 import { ActivityProvider } from '@/components/activity'
 import { themeScript } from '@/components/ui/theme'
+import { themeColors } from '@/lib/workspace/theme'
 import './globals.css'
 
-const geist = Geist({ variable: '--font-geist-sans', subsets: ['latin', 'cyrillic'] })
 const cormorant = Cormorant_Garamond({
   variable: '--font-cormorant',
   subsets: ['latin', 'cyrillic'],
@@ -14,6 +14,14 @@ const cormorant = Cormorant_Garamond({
 const manrope = Manrope({
   variable: '--font-manrope',
   subsets: ['latin', 'cyrillic'],
+  display: 'swap',
+  preload: false,
+})
+const bodoni = Bodoni_Moda({
+  variable: '--font-bodoni-moda',
+  subsets: ['latin', 'latin-ext'],
+  axes: ['opsz'],
+  style: 'normal',
   display: 'swap',
   preload: false,
 })
@@ -31,8 +39,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f1ee' },
-    { media: '(prefers-color-scheme: dark)', color: '#351019' },
+    { media: '(prefers-color-scheme: light)', color: themeColors.light },
+    { media: '(prefers-color-scheme: dark)', color: themeColors.dark },
   ],
 }
 
@@ -41,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     // data-theme ставит themeScript до гидратации, поэтому атрибут может отличаться от SSR.
     <html
       lang="ru"
-      className={`${geist.variable} ${cormorant.variable} ${manrope.variable} antialiased`}
+      className={`${cormorant.variable} ${manrope.variable} ${bodoni.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>

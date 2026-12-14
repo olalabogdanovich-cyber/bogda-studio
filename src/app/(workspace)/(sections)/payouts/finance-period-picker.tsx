@@ -7,7 +7,7 @@ import { ChoiceList } from '@/components/ui/controls'
 import { DateField, MonthField } from '@/components/ui/date-field'
 import { FieldError } from '@/components/ui/form'
 import { CalendarIcon } from '@/components/ui/icons'
-import { Card, Section } from '@/components/ui/layout'
+import { Group, Section } from '@/components/ui/layout'
 import { Row, RowIcon } from '@/components/ui/row'
 import { Sheet } from '@/components/ui/sheet'
 import {
@@ -44,7 +44,7 @@ export function FinancePeriodPicker({
 
   return (
     <>
-      <Card>
+      <Group>
         <Row
           title="Период"
           subtitle={financePeriodTitle(period)}
@@ -61,12 +61,12 @@ export function FinancePeriodPicker({
             sheet.current?.showModal()
           }}
         />
-      </Card>
+      </Group>
 
       <Sheet ref={sheet} title="Период">
         <form
           key={opening}
-          className="grid gap-4"
+          className="ds-section-stack"
           onSubmit={(event) => {
             event.preventDefault()
             const fields = new FormData(event.currentTarget)

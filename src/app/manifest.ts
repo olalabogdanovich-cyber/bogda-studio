@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { themeColors } from '@/lib/workspace/theme'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -10,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: '#fcf8f6',
-    theme_color: '#773c53',
+    background_color: themeColors.light,
+    theme_color: themeColors.light,
     icons: [
       { src: '/icon1', sizes: '192x192', type: 'image/png' },
       { src: '/icon', sizes: '512x512', type: 'image/png' },

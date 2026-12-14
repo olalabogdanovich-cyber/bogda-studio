@@ -59,3 +59,5 @@ https://<домен>/api/auth/callback/google
 ## Структура
 
 Страницы и API находятся в `src/app`, библиотека компонентов дизайн-системы — в `src/components/ui` (витрина: `/design-preview`), компоненты приложения — в `src/components`, авторизация и схема — в `src/auth*.ts` и `src/db`. SQL-миграции хранятся в `drizzle/`. Архитектура и дизайн-система описаны в [docs/DESIGN.md](docs/DESIGN.md), правила для агентов — в [AGENTS.md](AGENTS.md), требования и сценарии — в OpenSpec.
+
+[Как начать и завершить изменение через OpenSpec](docs/OPENSPEC.md)

@@ -128,6 +128,7 @@ export function VisitForm({
   materialCatalog: CatalogMaterial[]
 }) {
   const router = useRouter()
+  const form = useRef<HTMLFormElement>(null)
   const picker = useRef<HTMLDialogElement>(null)
   const [clientMode, setClientMode] = useState<ClientMode>(
     edit && !edit.client ? 'one-off' : 'existing',
@@ -219,11 +220,11 @@ export function VisitForm({
   const found = query.trim() ? matchingClients(clients, query) : clients
   const visibleClients = found.slice(0, clientLimit)
 
-  // После ответа сервера экран прокручивается к первой карточке с ошибкой.
+  // После ответа сервера экран прокручивается к первой секции с ошибкой.
   useEffect(() => {
     if (Object.values(errors).some(Boolean)) {
-      document
-        .querySelector('.ds-card[data-invalid]')
+      form.current
+        ?.querySelector('[data-invalid]')
         ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     }
   }, [errors])
@@ -301,6 +302,7 @@ export function VisitForm({
 
   return (
     <ActivityForm
+      ref={form}
       className="contents"
       noValidate
       action={async (data) => {
@@ -334,6 +336,7 @@ export function VisitForm({
 
       <Section
         title="Когда"
+
         invalid={Boolean(errors.date || errors.time)}
         footer={<FieldError id="visit-date-error">{errors.date ?? errors.time}</FieldError>}
       >
@@ -346,6 +349,7 @@ export function VisitForm({
 
       <Section
         title="Клиент"
+
         invalid={Boolean(errors.client || errors.clientName || errors.clientNote)}
         footer={
           <FieldError id="visit-client-error">
@@ -364,7 +368,7 @@ export function VisitForm({
         />
 
         {clientMode === 'existing' && (
-          <div className="ds-divider">
+          <div className="ds-form-part">
             {client ? (
               <Row
                 leading={<Avatar name={client.name} own={client.isOwn} />}
@@ -391,6 +395,7 @@ export function VisitForm({
                   placeholder="Найти по имени"
                   autoComplete="off"
                   value={query}
+                  aria-invalid={Boolean(errors.client)}
                   aria-describedby={errors.client ? 'visit-client-error' : undefined}
                   aria-expanded={browsing || Boolean(query.trim())}
                   onFocus={() => setBrowsing(true)}
@@ -417,7 +422,7 @@ export function VisitForm({
                   />
                 )}
                 {browsing && !query.trim() && clients.length === 0 && (
-                  <div className="ds-card-body">
+                  <div className="ds-group-body">
                     <p className="ds-subhead">
                       Карточек пока нет. Выберите «Новый» или «Разовый визит».
                     </p>
@@ -446,7 +451,7 @@ export function VisitForm({
 
         {clientMode === 'new' && (
           <>
-            <div className="ds-divider">
+            <div className="ds-form-part">
               <TextField
                 id="visit-client-name"
                 name="clientName"
@@ -462,7 +467,7 @@ export function VisitForm({
                 }}
               />
             </div>
-            <div className="ds-divider">
+            <div className="ds-form-part">
               <input type="hidden" name="clientOwner" value={clientOwner} />
               <Segmented
                 label="Чей клиент"
@@ -471,7 +476,7 @@ export function VisitForm({
                 onChange={setClientOwner}
               />
             </div>
-            <div className="ds-divider">
+            <div className="ds-form-part">
               <TextArea
                 id="visit-client-note"
                 name="clientNote"
@@ -491,7 +496,7 @@ export function VisitForm({
         )}
 
         {clientMode === 'one-off' && (
-          <div className="ds-divider ds-card-body">
+          <div className="ds-form-part ds-group-body">
             <p className="ds-subhead">Посещение попадёт в историю без карточки клиента.</p>
           </div>
         )}
@@ -536,8 +541,9 @@ export function VisitForm({
 
       <Section
         title="Услуги"
+
         amount={items.length > 0 ? formatServicePrice(subtotal) : undefined}
-        invalid={Boolean(errors.services)}
+        invalid={Boolean(errors.services || errors.technique)}
         footer={
           <>
             {prefilled && client?.lastVisit && (
@@ -547,7 +553,9 @@ export function VisitForm({
                 сохранением.
               </Hint>
             )}
-            <FieldError>{errors.services ?? errors.technique}</FieldError>
+            <FieldError id="visit-services-error">
+              {errors.services ?? errors.technique}
+            </FieldError>
           </>
         }
       >
@@ -587,6 +595,7 @@ export function VisitForm({
         })}
         <Row
           tone="accent"
+          describedBy={errors.services || errors.technique ? 'visit-services-error' : undefined}
           title={
             <>
               <PlusIcon size={20} />
@@ -617,10 +626,10 @@ export function VisitForm({
                   onChange={(name) => updateTechnique(category, { name })}
                 />
               ) : (
-                <div className="ds-card-body">
+                <div className="ds-group-body">
                   <p className="ds-subhead">
-                    В списке пока нет технологий {label === 'Маникюр' ? 'маникюра' : 'педикюра'}
-                    . Добавьте их в «Ещё» → «Технологии».
+                    В списке пока нет технологий{' '}
+                    {label === 'Маникюр' ? 'маникюра.' : 'педикюра.'}
                   </p>
                 </div>
               )}
@@ -656,6 +665,7 @@ export function VisitForm({
 
       <Section
         title="Оплата"
+
         invalid={Boolean(errors.total || errors.tips || errors.percent)}
         footer={
           <>
@@ -698,6 +708,7 @@ export function VisitForm({
         />
         <ExpandableRow
           title={`Моя часть · ${percent}%`}
+          describedBy={errors.percent ? 'visit-total-error' : undefined}
           value={
             totalValue === null ? '—' : formatServicePrice(visitAccrual(totalValue, percent))
           }

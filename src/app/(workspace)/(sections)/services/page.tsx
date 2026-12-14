@@ -18,7 +18,7 @@ export default async function ServicesPage() {
       <LargeTitle
         title="Услуги и цены"
         action={
-          <IconButton label="Добавить услугу" href="/services/new">
+          <IconButton variant="glass" label="Добавить услугу" href="/services/new">
             <PlusIcon />
           </IconButton>
         }

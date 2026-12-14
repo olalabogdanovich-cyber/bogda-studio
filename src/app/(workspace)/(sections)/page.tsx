@@ -50,7 +50,11 @@ export default async function Home() {
 
       <LargeTitle title={dayLabel(today, today)} />
 
-      <Stat label="Заработок от услуг за месяц" value={formatServicePrice(month.accrued)}>
+      <Stat
+        label="Заработок от услуг за месяц"
+        value={formatServicePrice(month.accrued)}
+        featured
+      >
         <Row compact title="Чаевые за месяц" value={formatServicePrice(month.tips)} />
       </Stat>
 
@@ -95,7 +99,7 @@ export default async function Home() {
       </Section>
 
       <BottomAction>
-        <Button href="/visits/new" block>
+        <Button href="/visits/new" block pill>
           <PlusIcon />
           Новое посещение
         </Button>

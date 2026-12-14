@@ -8,6 +8,7 @@ import { ConfirmAction } from '@/components/ui/confirm-action'
 import { CheckList, ChoiceList, Segmented, Stepper } from '@/components/ui/controls'
 import { DateField, MonthField } from '@/components/ui/date-field'
 import { ExpandableRow } from '@/components/ui/expandable-row'
+import { Hint, TextField } from '@/components/ui/form'
 import { PlusIcon } from '@/components/ui/icons'
 import { AppHeader, Section } from '@/components/ui/layout'
 import { TrendNote } from '@/components/ui/stat'
@@ -41,6 +42,38 @@ const demoMonths = [
   ['ноя', 980, 140],
   ['дек', 1120, 160],
 ] as const
+
+const visitClientModes = [
+  ['existing', 'Из списка'],
+  ['new', 'Новый'],
+  ['one-off', 'Разовый визит'],
+] as const
+
+export function OpenClientChoiceDemo() {
+  const [mode, setMode] = useState<(typeof visitClientModes)[number][0]>('existing')
+
+  return (
+    <Section title="Клиент">
+      <Segmented
+        label="Кого записываем"
+        value={mode}
+        options={visitClientModes}
+        onChange={setMode}
+      />
+      {mode === 'existing' && (
+        <Row title="Анна Ковальчик" subtitle="Последний визит 3 декабря" />
+      )}
+      {mode === 'new' && (
+        <TextField
+          id="demo-open-client-name"
+          label="Имя клиента"
+          placeholder="Имя или псевдоним"
+        />
+      )}
+      {mode === 'one-off' && <Hint>Посещение попадёт в историю без карточки клиента.</Hint>}
+    </Section>
+  )
+}
 
 /** Интерактивные компоненты витрины: состояние живёт только на этой странице. */
 export function InteractiveDemos() {

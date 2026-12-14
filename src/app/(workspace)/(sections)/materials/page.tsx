@@ -14,7 +14,7 @@ export default async function MaterialsPage() {
       <LargeTitle
         title="Материалы"
         action={
-          <IconButton label="Добавить материал" href="/materials/new">
+          <IconButton variant="glass" label="Добавить материал" href="/materials/new">
             <PlusIcon />
           </IconButton>
         }

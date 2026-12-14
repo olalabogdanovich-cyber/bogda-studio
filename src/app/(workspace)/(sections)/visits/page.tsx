@@ -31,7 +31,7 @@ export default async function HistoryPage({ searchParams }: PageProps<'/visits'>
       <LargeTitle
         title="История"
         action={
-          <IconButton label="Новое посещение" href="/visits/new?from=history">
+          <IconButton variant="glass" label="Новое посещение" href="/visits/new?from=history">
             <PlusIcon />
           </IconButton>
         }

@@ -1,7 +1,7 @@
 import { signIn } from '@/auth'
 import { ActivityForm } from '@/components/activity'
 import { FormMessage, Hint } from '@/components/ui/form'
-import { BrandWordmark, Card, Screen } from '@/components/ui/layout'
+import { BrandWordmark, Group, Screen } from '@/components/ui/layout'
 import { SubmitButton } from '@/components/ui/submit-button'
 
 const errors: Record<string, string> = {
@@ -23,7 +23,7 @@ export default async function SignInPage({ searchParams }: PageProps<'/signin'>)
 
   return (
     <Screen cta="none" center>
-      <Card>
+      <Group>
         <div className="grid gap-6 p-6 text-center">
           <div className="grid gap-2">
             <h1 className="ds-wordmark">
@@ -42,7 +42,7 @@ export default async function SignInPage({ searchParams }: PageProps<'/signin'>)
           {!ready && <Hint>Вход через Google пока недоступен.</Hint>}
           <FormMessage>{errorText}</FormMessage>
         </div>
-      </Card>
+      </Group>
     </Screen>
   )
 }

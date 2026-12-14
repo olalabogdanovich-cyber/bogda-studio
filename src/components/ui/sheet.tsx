@@ -30,7 +30,7 @@ export function Sheet({
         <h2 id={titleId} className="ds-title-2">
           {title}
         </h2>
-        {children}
+        <div className="ds-section-stack">{children}</div>
       </div>
     </dialog>
   )

@@ -22,6 +22,7 @@ type RowProps = {
   disabled?: boolean
   tone?: 'danger' | 'accent'
   label?: string
+  describedBy?: string
 }
 
 /**
@@ -47,6 +48,7 @@ export function Row({
   disabled,
   tone,
   label,
+  describedBy,
 }: RowProps) {
   const content = (
     <>
@@ -86,6 +88,7 @@ export function Row({
   const attrs = {
     className: 'ds-row',
     'aria-label': label,
+    'aria-describedby': describedBy,
     'data-leading': leading ? '' : undefined,
     'data-emphasis': emphasis ? '' : undefined,
     'data-size': compact ? 'compact' : undefined,

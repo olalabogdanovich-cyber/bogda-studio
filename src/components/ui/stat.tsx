@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { IconButton } from './button'
 import { ChevronLeftIcon, ChevronRightIcon } from './icons'
+import { Group } from './layout'
 
 /**
  * Сводка: подпись, крупная сумма, ниже строки расшифровки (Row compact).
@@ -12,25 +13,31 @@ export function Stat({
   value,
   note,
   tone,
+  featured,
   children,
 }: {
   label: string
   value: string
   note?: ReactNode
   tone?: 'accent'
+  featured?: boolean
   children?: ReactNode
 }) {
   return (
-    <div className="ds-card">
+    <Group>
       <div className="ds-stat">
         <span className="ds-subhead">{label}</span>
-        <span className="ds-stat-value ds-amount" data-tone={tone}>
+        <span
+          className="ds-stat-value"
+          data-tone={tone}
+          data-featured={featured ? '' : undefined}
+        >
           {value}
         </span>
         {note && <span className="ds-footnote">{note}</span>}
       </div>
       {children}
-    </div>
+    </Group>
   )
 }
 
@@ -52,7 +59,7 @@ export function MonthSummary({
   figures?: { label: string; value: string }[]
 }) {
   return (
-    <div className="ds-card">
+    <Group>
       <div className="ds-month">
         <IconButton plain label="Предыдущий месяц" href={prevHref}>
           <ChevronLeftIcon />
@@ -75,7 +82,7 @@ export function MonthSummary({
           ))}
         </div>
       )}
-    </div>
+    </Group>
   )
 }
 
