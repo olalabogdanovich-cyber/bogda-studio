@@ -3,6 +3,7 @@ import type { MouseEventHandler, ReactNode } from 'react'
 import { CheckIcon, ChevronRightIcon, PersonIcon } from './icons'
 
 type RowProps = {
+  id?: string
   title: ReactNode
   subtitle?: ReactNode
   subtitleLines?: ReactNode[]
@@ -31,6 +32,7 @@ type RowProps = {
  * tone="danger" — опасное действие по центру строки, tone="accent" — «+ Добавить…».
  */
 export function Row({
+  id,
   title,
   subtitle,
   subtitleLines,
@@ -86,6 +88,7 @@ export function Row({
     </>
   )
   const attrs = {
+    id,
     className: 'ds-row',
     'aria-label': label,
     'aria-describedby': describedBy,

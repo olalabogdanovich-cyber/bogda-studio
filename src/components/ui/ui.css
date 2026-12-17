@@ -86,6 +86,7 @@
   --ds-value-gap: calc(var(--ds-row-gap) + var(--ds-chevron-size));
   --ds-tabbar-h: 3.5rem;
   --ds-cta-h: 4.625rem;
+  --ds-floating-summary-h: 2.25rem;
 
   --ds-space-1: 0.25rem;
   --ds-space-2: 0.5rem;
@@ -328,6 +329,13 @@ html:has(.ds-sheet[open]) {
 
   .ds-screen[data-cta='none'] {
     padding-bottom: calc(env(safe-area-inset-bottom) + var(--ds-space-8));
+  }
+
+  .ds-screen:has(> .ds-floating-summary):not([data-cta='none']) {
+    padding-bottom: calc(
+      var(--ds-tabbar-h) + env(safe-area-inset-bottom) + var(--ds-space-8) +
+        var(--ds-floating-summary-h)
+    );
   }
 
   .ds-screen:has(> .ds-navbar) {
@@ -1014,6 +1022,38 @@ html:has(.ds-sheet[open]) {
     display: flex;
     max-width: calc(28rem - 2 * var(--ds-screen-pad));
     margin-inline: auto;
+  }
+
+  .ds-floating-summary {
+    position: fixed;
+    inset-inline: 0;
+    bottom: calc(var(--ds-tabbar-h) + env(safe-area-inset-bottom));
+    z-index: 15;
+    border-block-start: 1px solid var(--ds-line);
+    background: var(--ds-bg);
+    padding-inline: var(--ds-screen-pad);
+    color: var(--ds-text);
+    pointer-events: none;
+  }
+
+  .ds-screen[data-cta='none'] .ds-floating-summary {
+    bottom: env(safe-area-inset-bottom);
+  }
+
+  .ds-floating-summary-content {
+    display: flex;
+    min-height: var(--ds-floating-summary-h);
+    max-width: calc(28rem - 2 * var(--ds-screen-pad));
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-3);
+    margin-inline: auto;
+    font-size: var(--ds-open-caption-size);
+  }
+
+  .ds-floating-summary-content > :last-child {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
   }
 
   /* ── Нижнее меню ──────────────────────────────────────── */

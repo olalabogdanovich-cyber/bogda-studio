@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
 import { Button, IconButton } from '@/components/ui/button'
 import { ExpandableRow } from '@/components/ui/expandable-row'
+import { FloatingSummary } from '@/components/ui/floating-summary'
 import { FieldError, Hint, InlineField, TextArea, TextField } from '@/components/ui/form'
 import { ClockIcon, PlusIcon, SearchIcon, TagIcon, WalletIcon } from '@/components/ui/icons'
 import {
@@ -204,7 +205,7 @@ export default async function DesignSystemPage() {
       </Group>
 
       <Stat label="Сводка" value="320,00 zł" note="Подпись под суммой">
-        <Row compact title="Расшифровка" value="2" />
+        <Row id="preview-visit-share" compact title="Моя часть · 40%" value="128,00 zł" />
         <Row compact title="Ещё строка" value="20,00 zł" />
       </Stat>
       <Stat label="Заработок от услуг за месяц" value="4 280,00 zł" featured>
@@ -267,6 +268,7 @@ export default async function DesignSystemPage() {
       <EmptyState icon={<TagIcon />} title="Без действия" text="Когда делать нечего." />
 
       <Footnote center>Все компоненты — в src/components/ui</Footnote>
+      <FloatingSummary label="Моя часть" value="128,00 zł" targetId="preview-visit-share" />
     </Screen>
   )
 }

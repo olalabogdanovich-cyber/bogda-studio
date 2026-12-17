@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { Fragment } from 'react'
 import { Button } from '@/components/ui/button'
+import { FloatingSummary } from '@/components/ui/floating-summary'
 import {
   GroupText,
   LargeTitle,
@@ -21,6 +22,8 @@ import { dayMonthLabel, weekdayLabel, workspaceDate } from '@/lib/workspace/date
 import { shortTime } from '@/lib/workspace/time'
 import { DeleteVisitForm } from './delete-visit-form'
 
+const shareRowId = 'visit-share'
+
 export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
   const { id } = await params
   const visit = await getVisit(id)
@@ -29,6 +32,7 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
   const coatingDefects = coatingDefectSummary(visit.coatingDefects)
   const today = workspaceDate().iso
   const date = dayMonthLabel(visit.date, today)
+  const share = formatServicePrice(visitAccrual(visit.totalInGrosze, visit.payoutPercent))
   const itemsTotal = visit.items.reduce(
     (sum, item) => sum + item.unitPriceInGrosze * item.quantity,
     0,
@@ -51,28 +55,17 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
         subtitle={`${weekdayLabel(visit.date)}, ${shortTime(visit.time)}`}
       />
 
-      <Stat
-        label="Стоимость услуг"
-        value={formatServicePrice(visit.totalInGrosze)}
-        note={
-          itemsTotal !== visit.totalInGrosze
-            ? `Итог изменён вручную, по услугам ${formatServicePrice(itemsTotal)}`
-            : undefined
-        }
-      >
-        <Row
-          compact
-          title={`Моя часть · ${visit.payoutPercent}%`}
-          value={formatServicePrice(visitAccrual(visit.totalInGrosze, visit.payoutPercent))}
-        />
-        <Row compact title="Чаевые" value={formatServicePrice(visit.tipsInGrosze)} />
-        <Row
-          compact
-          emphasis
-          title="Вместе с чаевыми"
-          value={formatServicePrice(visit.totalInGrosze + visit.tipsInGrosze)}
-        />
-      </Stat>
+      <Section title="Клиент">
+        {visit.clientId && visit.clientName ? (
+          <Row
+            href={`/clients/${visit.clientId}`}
+            leading={<Avatar name={visit.clientName} own={visit.clientIsOwn} />}
+            title={visit.clientName}
+          />
+        ) : (
+          <Row leading={<Avatar name={null} />} title="Разовый визит" />
+        )}
+      </Section>
 
       <Section title="Услуги">
         {visit.items.map(({ position, name, unitPriceInGrosze, quantity }) => (
@@ -117,23 +110,6 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
         </Section>
       )}
 
-      <Section title="Клиент">
-        {visit.clientId && visit.clientName ? (
-          <Row
-            href={`/clients/${visit.clientId}`}
-            leading={<Avatar name={visit.clientName} own={visit.clientIsOwn} />}
-            title={visit.clientName}
-            subtitle={visit.clientIsOwn ? 'Мой клиент' : 'Клиент салона'}
-          />
-        ) : (
-          <Row
-            leading={<Avatar name={null} />}
-            title="Разовый визит"
-            subtitle="Без карточки клиента"
-          />
-        )}
-      </Section>
-
       {(coatingDefects || visit.coatingNote) && (
         <Section title={coatingTitle}>
           {coatingDefects && <Row title={coatingDefects} />}
@@ -145,6 +121,30 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
         </Section>
       )}
 
+      <Stat
+        label="Стоимость услуг"
+        value={formatServicePrice(visit.totalInGrosze)}
+        note={
+          itemsTotal !== visit.totalInGrosze
+            ? `Итог изменён вручную, по услугам ${formatServicePrice(itemsTotal)}`
+            : undefined
+        }
+      >
+        <Row
+          id={shareRowId}
+          compact
+          title={`Моя часть · ${visit.payoutPercent}%`}
+          value={share}
+        />
+        <Row compact title="Чаевые" value={formatServicePrice(visit.tipsInGrosze)} />
+        <Row
+          compact
+          emphasis
+          title="Вместе с чаевыми"
+          value={formatServicePrice(visit.totalInGrosze + visit.tipsInGrosze)}
+        />
+      </Stat>
+
       <DeleteVisitForm
         key={`${visit.id}-${visit.revision}`}
         id={visit.id}
@@ -152,6 +152,7 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
         month={visit.date.slice(0, 7)}
         description={`${date}, ${shortTime(visit.time)} — ${visit.clientName ?? 'разовый визит'}`}
       />
+      <FloatingSummary label="Моя часть" value={share} targetId={shareRowId} />
     </Screen>
   )
 }
