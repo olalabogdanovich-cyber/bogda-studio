@@ -13,6 +13,7 @@ import {
   NavBar,
   Screen,
   Section,
+  Subsection,
 } from '@/components/ui/layout'
 import { Avatar, Row, RowIcon } from '@/components/ui/row'
 import { MonthSummary, SectionLink, Stat } from '@/components/ui/stat'
@@ -62,6 +63,15 @@ export default async function DesignSystemPage() {
         <ExpandableRow title="Моя часть · 40%" value="72,00 zł">
           <Hint>Процент применяется к стоимости услуг.</Hint>
         </ExpandableRow>
+      </Section>
+      <Section title="Материалы">
+        <Subsection title="Подложка">
+          <Row title="Каучуковая база" />
+          <Row title="Кислотный праймер" />
+        </Subsection>
+        <Subsection title="Основной гель">
+          <Row title="Прозрачный гель" href="/design-preview" />
+        </Subsection>
       </Section>
       <Section
         title="Поля открытой секции"

@@ -459,6 +459,19 @@ html:has(.ds-sheet[open]) {
     letter-spacing: -0.015em;
   }
 
+  .ds-subsection + .ds-subsection {
+    margin-block-start: var(--ds-space-2);
+    border-block-start: 1px solid var(--ds-line);
+    padding-block-start: var(--ds-space-3);
+  }
+
+  .ds-subsection-title {
+    color: var(--ds-text-2);
+    font-family: var(--ds-display-font, inherit);
+    font-size: 1.125rem;
+    font-weight: var(--ds-display-weight, 500);
+  }
+
   .ds-section-aside {
     color: var(--ds-text-2);
     font-size: 0.9375rem;

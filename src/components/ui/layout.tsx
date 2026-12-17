@@ -128,6 +128,16 @@ export function Section({
   )
 }
 
+/** Подгруппа строк внутри Section с заголовком третьего уровня. */
+export function Subsection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="ds-subsection">
+      <h3 className="ds-subsection-title">{title}</h3>
+      {children}
+    </div>
+  )
+}
+
 /** Открытая группа без заголовка. invalid выделяет группу с ошибкой. */
 export function Group({
   invalid,

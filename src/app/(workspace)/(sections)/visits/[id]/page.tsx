@@ -1,7 +1,14 @@
 import { notFound } from 'next/navigation'
 import { Fragment } from 'react'
 import { Button } from '@/components/ui/button'
-import { GroupText, LargeTitle, NavBar, Screen, Section } from '@/components/ui/layout'
+import {
+  GroupText,
+  LargeTitle,
+  NavBar,
+  Screen,
+  Section,
+  Subsection,
+} from '@/components/ui/layout'
 import { Avatar, Row } from '@/components/ui/row'
 import { Stat } from '@/components/ui/stat'
 import { visitAccrual } from '@/lib/payouts/percent'
@@ -96,8 +103,7 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
           {materialCategoryEntries.map(([category, label]) => {
             const entries = visit.materials.filter((material) => material.category === category)
             return entries.length > 0 ? (
-              <Fragment key={category}>
-                <Row title={label} compact />
+              <Subsection key={category} title={label}>
                 {entries.map(({ name, materialKey, originalPosition }) => (
                   <Row
                     key={originalPosition}
@@ -105,7 +111,7 @@ export default async function VisitPage({ params }: PageProps<'/visits/[id]'>) {
                     href={materialKey ? materialHref(materialKey, visit.id) : undefined}
                   />
                 ))}
-              </Fragment>
+              </Subsection>
             ) : null
           })}
         </Section>
