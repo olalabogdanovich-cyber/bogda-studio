@@ -42,7 +42,7 @@ export function Stat({
 }
 
 /**
- * Переключатель месяца со сводкой: ‹ Декабрь 2026 › и две цифры под ним.
+ * Переключатель месяца со сводкой: ‹ Декабрь 2026 › и значения под ним.
  * Ссылка null выключает стрелку.
  */
 export function MonthSummary({
@@ -56,7 +56,7 @@ export function MonthSummary({
   note?: ReactNode
   prevHref: string | null
   nextHref: string | null
-  figures?: { label: string; value: string }[]
+  figures?: { label: string; value: string; featured?: boolean }[]
 }) {
   return (
     <Group>
@@ -73,9 +73,9 @@ export function MonthSummary({
         </IconButton>
       </div>
       {figures && figures.length > 0 && (
-        <div className="ds-split">
+        <div className="ds-split" data-three={figures.length === 3 ? '' : undefined}>
           {figures.map((figure) => (
-            <div key={figure.label}>
+            <div key={figure.label} data-featured={figure.featured ? '' : undefined}>
               <span className="ds-footnote">{figure.label}</span>
               <strong>{figure.value}</strong>
             </div>

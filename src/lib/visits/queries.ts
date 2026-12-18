@@ -24,6 +24,7 @@ export type VisitSummary = {
   clientIsOwn: boolean | null
   totalInGrosze: number
   tipsInGrosze: number
+  payoutPercent: number
   /** Первые две услуги по порядку, с количеством больше одной: «Дизайн × 2». */
   services: string[]
   serviceCount: number
@@ -48,6 +49,7 @@ export async function listVisits({
       clientIsOwn: clients.isOwn,
       totalInGrosze: visits.totalInGrosze,
       tipsInGrosze: visits.tipsInGrosze,
+      payoutPercent: visits.payoutPercent,
       services: sql<string[]>`(
         select coalesce(json_agg(line.label order by line.position), '[]'::json)
         from (

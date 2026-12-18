@@ -86,7 +86,7 @@
   --ds-value-gap: calc(var(--ds-row-gap) + var(--ds-chevron-size));
   --ds-tabbar-h: 3.5rem;
   --ds-cta-h: 4.625rem;
-  --ds-floating-summary-h: 2.25rem;
+  --ds-floating-summary-h: 2rem;
 
   --ds-space-1: 0.25rem;
   --ds-space-2: 0.5rem;
@@ -800,6 +800,44 @@ html:has(.ds-sheet[open]) {
     overflow-wrap: anywhere;
   }
 
+  .ds-split > [data-featured] :is(.ds-footnote, strong) {
+    color: var(--ds-accent);
+  }
+
+  .ds-split > [data-featured] .ds-footnote {
+    font-weight: 600;
+  }
+
+  .ds-group:has(> .ds-split[data-three]) {
+    container: month-summary / inline-size;
+  }
+
+  .ds-split[data-three] > div {
+    align-content: space-between;
+  }
+
+  @container month-summary (width < 21rem) {
+    .ds-split[data-three] > :first-child {
+      grid-column: 1 / -1;
+      border-block-end: 1px solid var(--ds-line);
+    }
+
+    .ds-split[data-three] > :nth-child(2) {
+      border-inline-start: 0;
+      padding-inline-start: 0;
+    }
+  }
+
+  @container month-summary (width >= 21rem) {
+    .ds-split[data-three] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ds-split[data-three] > div + div {
+      padding-inline-start: var(--ds-space-2);
+    }
+  }
+
   .ds-stat-value {
     justify-self: end;
     max-inline-size: calc(100% - var(--ds-value-gap));
@@ -1052,6 +1090,7 @@ html:has(.ds-sheet[open]) {
   }
 
   .ds-floating-summary-content > :last-child {
+    margin-inline-end: var(--ds-value-gap);
     font-variant-numeric: tabular-nums;
     text-align: end;
   }

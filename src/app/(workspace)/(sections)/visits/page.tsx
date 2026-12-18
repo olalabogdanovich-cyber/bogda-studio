@@ -3,6 +3,7 @@ import { ClockIcon, PlusIcon } from '@/components/ui/icons'
 import { EmptyState, LargeTitle, Screen, Section } from '@/components/ui/layout'
 import { MonthSummary } from '@/components/ui/stat'
 import { VisitRow } from '@/components/visit-row'
+import { visitAccrual } from '@/lib/payouts/percent'
 import { formatServicePrice } from '@/lib/services/catalog'
 import { listVisits, type VisitSummary } from '@/lib/visits/queries'
 import {
@@ -25,6 +26,10 @@ export default async function HistoryPage({ searchParams }: PageProps<'/visits'>
   for (const visit of visits) days.set(visit.date, [...(days.get(visit.date) ?? []), visit])
   const sum = (list: VisitSummary[], key: 'totalInGrosze' | 'tipsInGrosze') =>
     list.reduce((total, visit) => total + visit[key], 0)
+  const accrued = visits.reduce(
+    (total, visit) => total + visitAccrual(visit.totalInGrosze, visit.payoutPercent),
+    0,
+  )
 
   return (
     <Screen>
@@ -43,6 +48,7 @@ export default async function HistoryPage({ searchParams }: PageProps<'/visits'>
         prevHref={`/visits?month=${shiftMonth(month, -1)}`}
         nextHref={`/visits?month=${shiftMonth(month, 1)}`}
         figures={[
+          { label: 'Моя часть', value: formatServicePrice(accrued), featured: true },
           { label: 'Стоимость услуг', value: formatServicePrice(sum(visits, 'totalInGrosze')) },
           { label: 'Чаевые', value: formatServicePrice(sum(visits, 'tipsInGrosze')) },
         ]}

@@ -217,6 +217,7 @@ export default async function DesignSystemPage() {
         prevHref="/design-preview"
         nextHref={null}
         figures={[
+          { label: 'Моя часть', value: '336,00 zł', featured: true },
           { label: 'Стоимость услуг', value: '840,00 zł' },
           { label: 'Чаевые', value: '30,00 zł' },
         ]}
